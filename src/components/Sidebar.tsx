@@ -1,0 +1,218 @@
+import React, { useMemo } from 'react';
+import {
+  Anchor,
+  Building2,
+  ClipboardCheck,
+  Cpu,
+  FolderKanban,
+  HardHat,
+  Layers,
+  LayoutGrid,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PieChart,
+  Shield,
+  Wrench,
+  XCircle,
+  BookOpen,
+} from 'lucide-react';
+import { usePoStore } from '../store/usePoStore';
+import type { NavAreaKey, OrderAreaKey, ToolAreaKey } from '../types/po';
+import { scopeRows } from '../engines/searchFilter';
+
+interface NavItemDef {
+  key: NavAreaKey;
+  code: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+const ORDER_ITEMS: NavItemDef[] = [
+  { key: 'o3017', code: '3017', label: 'Marine Deck', icon: Anchor },
+  { key: 'o3021', code: '3021', label: 'Marine Technical', icon: Wrench },
+  { key: 'o3031', code: '3031', label: 'Electrical', icon: Cpu },
+  { key: 'o3033', code: '3033', label: 'Hotel Tech & Refurb.', icon: Building2 },
+  { key: 'o3036', code: '3036', label: 'Riding Crew', icon: HardHat },
+  { key: 'o3213', code: '3213', label: 'Global Security Ops', icon: Shield },
+  { key: 'capital', code: 'CapEx', label: 'Capital & Projects', icon: FolderKanban },
+  { key: 'others', code: 'Other', label: 'Other Orgs', icon: Layers },
+];
+
+const TOOL_ITEMS: NavItemDef[] = [
+  { key: 'gmo', code: 'GMO', label: 'OpEx GMO', icon: PieChart },
+  { key: 'acheck', code: 'Audit', label: 'Account check', icon: ClipboardCheck },
+  { key: 'cancelled', code: 'Void', label: 'Cancelled (not redone)', icon: XCircle },
+  { key: 'structure', code: 'Chart', label: 'Account structure', icon: BookOpen },
+];
+
+export const Sidebar: React.FC = () => {
+  const {
+    rows,
+    selectedShips,
+    dateRange,
+    area,
+    setArea,
+    sidebarCollapsed,
+    toggleSidebar,
+    structure,
+  } = usePoStore();
+
+  const counts = useMemo(() => {
+    const scoped = scopeRows(rows, selectedShips, dateRange);
+    const map: Record<string, number> = {};
+    const orderKeys: OrderAreaKey[] = [
+      'o3017',
+      'o3021',
+      'o3031',
+      'o3033',
+      'o3036',
+      'o3213',
+      'capital',
+      'others',
+    ];
+    for (const k of orderKeys) {
+      map[k] = scoped.filter((r) => !r.amosOnly && !r.isVoid && (r.area[k]?.codes.length || 0) > 0).length;
+    }
+    map.cancelled = scoped.filter((r) => r.isVoid && !r.amosOnly).length;
+    map.structure = Object.keys(structure.accounts).length;
+    return map;
+  }, [rows, selectedShips, dateRange, structure]);
+
+  const hasData = rows.length > 0;
+
+  const renderBtn = (item: NavItemDef, isTool = false) => {
+    const Icon = item.icon;
+    const active = area === item.key;
+    const disabled = !hasData && item.key !== 'structure';
+    const count = counts[item.key];
+    const orgName =
+      item.key.startsWith('o') && structure.orgs[item.code]?.name
+        ? structure.orgs[item.code].name
+        : item.label;
+
+    return (
+      <button
+        key={item.key}
+        type="button"
+        disabled={disabled}
+        onClick={() => setArea(item.key)}
+        title={sidebarCollapsed ? `${item.code} — ${orgName}` : undefined}
+        className={`group relative flex w-full items-center rounded-xl transition-all disabled:cursor-not-allowed disabled:opacity-45 ${
+          sidebarCollapsed
+            ? 'flex-col justify-center gap-0.5 px-1 py-2'
+            : 'justify-between gap-2 px-2.5 py-2 text-left'
+        }`}
+        style={{
+          background: active ? 'var(--accent-soft)' : 'transparent',
+          color: active ? 'var(--accent)' : 'var(--ink-2)',
+          border: active ? '1px solid var(--accent-border)' : '1px solid transparent',
+        }}
+      >
+        <div
+          className={`flex min-w-0 items-center ${
+            sidebarCollapsed ? 'flex-col gap-0.5' : 'gap-2.5'
+          }`}
+        >
+          <Icon className="h-4 w-4 shrink-0" />
+          {sidebarCollapsed ? (
+            <span className="font-mono-code text-[10px] font-semibold leading-tight">
+              {item.code}
+            </span>
+          ) : (
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                {!isTool && item.key.startsWith('o') && (
+                  <span
+                    className="font-mono-code text-[11.5px] font-bold"
+                    style={{ color: active ? 'var(--accent)' : 'var(--ink)' }}
+                  >
+                    {item.code}
+                  </span>
+                )}
+                <span
+                  className="truncate text-[13px] font-medium"
+                  style={{ color: active ? 'var(--accent)' : 'var(--ink)' }}
+                >
+                  {orgName}
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {!sidebarCollapsed && typeof count === 'number' && (hasData || item.key === 'structure') && (
+          <span
+            className="font-mono-code shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums"
+            style={{
+              background: active ? 'var(--surface)' : 'var(--surface-2)',
+              color: active ? 'var(--accent)' : 'var(--ink-3)',
+            }}
+          >
+            {count.toLocaleString()}
+          </span>
+        )}
+      </button>
+    );
+  };
+
+  return (
+    <aside
+      className="no-print sticky top-[66px] flex h-[calc(100vh-78px)] shrink-0 flex-col justify-between rounded-[14px] p-2.5 transition-[width] duration-200 studio-panel"
+      style={{
+        width: sidebarCollapsed ? 84 : 264,
+      }}
+    >
+      <div className="flex-1 space-y-4 overflow-y-auto pr-0.5">
+        {/* Orders Section */}
+        <div>
+          {!sidebarCollapsed && (
+            <div
+              className="mb-1.5 flex items-center gap-1.5 px-2.5 text-[10.5px] font-bold tracking-wider uppercase"
+              style={{ color: 'var(--ink-3)' }}
+            >
+              <LayoutGrid className="h-3 w-3" />
+              Orders
+            </div>
+          )}
+          <div className="space-y-0.5">{ORDER_ITEMS.map((it) => renderBtn(it, false))}</div>
+        </div>
+
+        {/* Tools Section */}
+        <div className="border-t pt-3" style={{ borderColor: 'var(--border)' }}>
+          {!sidebarCollapsed && (
+            <div
+              className="mb-1.5 px-2.5 text-[10.5px] font-bold tracking-wider uppercase"
+              style={{ color: 'var(--ink-3)' }}
+            >
+              Tools
+            </div>
+          )}
+          <div className="space-y-0.5">{TOOL_ITEMS.map((it) => renderBtn(it as NavItemDef & { key: ToolAreaKey }, true))}</div>
+        </div>
+      </div>
+
+      {/* Footer Collapse Button */}
+      <div className="border-t pt-2" style={{ borderColor: 'var(--border)' }}>
+        <button
+          type="button"
+          onClick={toggleSidebar}
+          className={`flex w-full items-center rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition-colors hover:opacity-85 ${
+            sidebarCollapsed ? 'justify-center' : 'justify-between'
+          }`}
+          style={{
+            background: 'var(--surface-2)',
+            color: 'var(--ink-2)',
+          }}
+          title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse to icon rail'}
+        >
+          {!sidebarCollapsed && <span>Compact rail</span>}
+          {sidebarCollapsed ? (
+            <PanelLeftOpen className="h-4 w-4" />
+          ) : (
+            <PanelLeftClose className="h-4 w-4" />
+          )}
+        </button>
+      </div>
+    </aside>
+  );
+};

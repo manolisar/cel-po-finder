@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+dist-single/
+*.tsbuildinfo
+
+# Sensitive PO data & Excel exports — NEVER commit
+PO_Data/
+/data/
+*.xlsx
+*.xls
+*.xlsm
+*.xlsb
+*.csv
+
+# Legacy single-file reference HTML
+CEL_PO_Finder.html
+
+# OS & editor files
+.DS_Store
+.vscode/
+.idea/
+*.log

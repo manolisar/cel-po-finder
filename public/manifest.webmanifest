@@ -1,0 +1,16 @@
+{
+  "name": "CEL PO Finder",
+  "short_name": "PO Finder",
+  "description": "Local-only Celebrity Cruises fleet PO, Requisition & AMOS workspace",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F1F3F6",
+  "theme_color": "#0F2544",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

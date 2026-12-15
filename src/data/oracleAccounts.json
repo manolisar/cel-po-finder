@@ -1,0 +1,3330 @@
+{
+  "meta": {
+    "source": "ORACLE_ACCOUNTS_updated_v2.xlsx",
+    "saved": 1795656078238,
+    "note": "Built into CEL PO Finder v2.42: ORACLE_ACCOUNTS_updated with the AMOS 10.4 stock-class configuration merged."
+  },
+  "counts": {
+    "accounts": 220,
+    "orgs": 6,
+    "amosOrgs": 9,
+    "companies": 9,
+    "ships": 69,
+    "stockClasses": 133
+  },
+  "structure": {
+    "company": {
+      "1002": {
+        "name": "Royal Caribbean Cruises Ltd.",
+        "currency": "USD",
+        "jde": "02",
+        "component": "Corporate"
+      },
+      "1003": {
+        "name": "RCL Cruises (USD)",
+        "currency": "USD",
+        "jde": "03",
+        "component": "RCL Cruises Ltd."
+      },
+      "1004": {
+        "name": "Silversea Cruises Ltd.",
+        "currency": "USD",
+        "jde": "744",
+        "component": "Silversea"
+      },
+      "1005": {
+        "name": "Celebrity Cruises Inc.",
+        "currency": "USD",
+        "jde": "05",
+        "component": "Corporate"
+      },
+      "1006": {
+        "name": "Ocean Adventures S.A.",
+        "currency": "USD",
+        "jde": "283",
+        "component": "Corporate"
+      },
+      "1007": {
+        "name": "Islas Galapagos Turismo y Vapores C.A.",
+        "currency": "USD",
+        "jde": "07",
+        "component": "Other International Offices"
+      },
+      "1008": {
+        "name": "RCL Cruises (Cyprus) Ltd.",
+        "currency": "USD",
+        "jde": "08",
+        "component": "Corporate"
+      },
+      "1009": {
+        "name": "Frontier International GmbH",
+        "currency": "EUR",
+        "jde": "845",
+        "component": "Corporate"
+      },
+      "1010": {
+        "name": "Canodros C.L.",
+        "currency": "USD",
+        "jde": "754",
+        "component": "Silversea"
+      }
+    },
+    "ships": {
+      "1101": "GRANDEUR OF THE SEAS",
+      "1102": "RHAPSODY OF THE SEAS",
+      "1103": "ENCHANTMENT OF THE SEAS",
+      "1104": "VISION OF THE SEAS",
+      "1105": "VOYAGER OF THE SEAS",
+      "1106": "EXPLORER OF THE SEAS",
+      "1107": "RADIANCE OF THE SEAS",
+      "1108": "ADVENTURE OF THE SEAS",
+      "1109": "BRILLIANCE OF THE SEAS",
+      "1110": "NAVIGATOR OF THE SEAS",
+      "1111": "SERENADE OF THE SEAS",
+      "1112": "MARINER OF THE SEAS",
+      "1113": "JEWEL OF THE SEAS",
+      "1114": "FREEDOM OF THE SEAS",
+      "1115": "LIBERTY OF THE SEAS",
+      "1116": "INDEPENDENCE OF THE SEAS",
+      "1117": "OASIS OF THE SEAS",
+      "1118": "ALLURE OF THE SEAS",
+      "1119": "QUANTUM OF THE SEAS",
+      "1120": "ANTHEM OF THE SEAS",
+      "1121": "HARMONY OF THE SEAS",
+      "1122": "OVATION OF THE SEAS",
+      "1123": "SYMPHONY OF THE SEAS",
+      "1124": "SPECTRUM OF THE SEAS",
+      "1125": "ODYSSEY OF THE SEAS",
+      "1126": "WONDER OF THE SEAS",
+      "1127": "ICON OF THE SEAS",
+      "1128": "UTOPIA OF THE SEAS",
+      "1129": "STAR OF THE SEAS",
+      "1130": "LEGEND OF THE SEAS",
+      "1131": "OASIS VII",
+      "1132": "ICON IV",
+      "1133": "ICON V",
+      "1134": "DISCOVERY I",
+      "1135": "DISCOVERY II",
+      "1198": "DIVESTED RCI VESSELS",
+      "1199": "SHORESIDE RCI",
+      "1201": "CELEBRITY MILLENNIUM",
+      "1202": "CELEBRITY INFINITY",
+      "1203": "CELEBRITY SUMMIT",
+      "1204": "CELEBRITY CONSTELLATION",
+      "1205": "CELEBRITY SOLSTICE",
+      "1206": "CELEBRITY EQUINOX",
+      "1207": "CELEBRITY ECLIPSE",
+      "1208": "CELEBRITY SILHOUETTE",
+      "1209": "CELEBRITY REFLECTION",
+      "1210": "CELEBRITY EDGE",
+      "1211": "CELEBRITY FLORA",
+      "1212": "CELEBRITY APEX",
+      "1213": "CELEBRITY BEYOND",
+      "1214": "CELEBRITY ASCENT",
+      "1215": "CELEBRITY XCEL",
+      "1216": "CELEBRITY XCEL II",
+      "1298": "DIVESTED CEL VESSELS",
+      "1299": "SHORESIDE CEL",
+      "1301": "SILVER CLOUD",
+      "1302": "SILVER WIND",
+      "1303": "SILVER SHADOW",
+      "1304": "SILVER WHISPER",
+      "1305": "SILVER SPIRIT",
+      "1306": "SILVER MUSE",
+      "1307": "SILVER MOON",
+      "1308": "SILVER ORIGIN",
+      "1309": "SILVER DAWN",
+      "1310": "SILVER ENDEAVOUR",
+      "1311": "SILVER NOVA",
+      "1312": "SILVER RAY",
+      "1398": "DIVESTED SILVERSEA VESSELS",
+      "1399": "SHORESIDE SILVERSEA"
+    },
+    "brands": {
+      "1100": "ROYAL",
+      "1200": "CELEBRITY",
+      "1300": "SILVERSEA"
+    },
+    "orgs": {
+      "3010": {
+        "name": "Nautical",
+        "priorOrg": "",
+        "priorName": "",
+        "amos": true
+      },
+      "3011": {
+        "name": "Environmental",
+        "priorOrg": "",
+        "priorName": "",
+        "amos": true
+      },
+      "3017": {
+        "name": "Marine Deck",
+        "priorOrg": "401",
+        "priorName": "Marine Deck 401"
+      },
+      "3021": {
+        "name": "Marine Technical",
+        "priorOrg": "402",
+        "priorName": "Marine Engine 402"
+      },
+      "3023": {
+        "name": "Hotel Technical",
+        "priorOrg": "",
+        "priorName": "",
+        "amos": true
+      },
+      "3030": {
+        "name": "Engine",
+        "priorOrg": "",
+        "priorName": "",
+        "amos": true
+      },
+      "3031": {
+        "name": "Electrical",
+        "priorOrg": "403",
+        "priorName": "Marine Electro 403"
+      },
+      "3032": {
+        "name": "HVAC",
+        "priorOrg": "",
+        "priorName": "",
+        "amos": true
+      },
+      "3033": {
+        "name": "Hotel Technical & Reburb.",
+        "priorOrg": "406",
+        "priorName": "Hotel R&M 406",
+        "amosName": "Hotel Refurbishment"
+      },
+      "3036": {
+        "name": "Riding Crew",
+        "priorOrg": "404",
+        "priorName": "Marine/Hotel 404"
+      },
+      "3110": {
+        "name": "Hotel Operations",
+        "priorOrg": "",
+        "priorName": "",
+        "amos": true
+      },
+      "3120": {
+        "name": "Food & Beverage Operations",
+        "priorOrg": "",
+        "priorName": "",
+        "amos": true
+      },
+      "3213": {
+        "name": "Global Security Operations",
+        "priorOrg": "410",
+        "priorName": "RCCL Marine Security 410"
+      },
+      "3320": {
+        "name": "Medical & Public Health",
+        "priorOrg": "",
+        "priorName": "",
+        "amos": true
+      },
+      "3517": {
+        "name": "Island Operations",
+        "priorOrg": "",
+        "priorName": "",
+        "amos": true
+      }
+    },
+    "accounts": {
+      "612102": {
+        "desc": "Freight In",
+        "type": "Expense",
+        "family": "Freight",
+        "group": "Freight",
+        "sub": "Freight",
+        "top": "Freight"
+      },
+      "612103": {
+        "desc": "Freight Out",
+        "type": "Expense",
+        "family": "Freight",
+        "group": "Freight",
+        "sub": "Freight",
+        "top": "Freight"
+      },
+      "612105": {
+        "desc": "Destination Fees",
+        "type": "Expense",
+        "family": "Freight",
+        "group": "Freight",
+        "sub": "Freight",
+        "top": "Freight"
+      },
+      "612106": {
+        "desc": "Freight-Landed Goods Advise",
+        "type": "Expense",
+        "family": "Freight",
+        "group": "Freight",
+        "sub": "Freight",
+        "top": "Freight"
+      },
+      "612107": {
+        "desc": "Air Freight/Special Transp.",
+        "type": "Expense",
+        "family": "Freight",
+        "group": "Freight",
+        "sub": "Freight",
+        "top": "Freight"
+      },
+      "612108": {
+        "desc": "Marine Project Freight",
+        "type": "Expense",
+        "family": "Freight",
+        "group": "Freight",
+        "sub": "Freight",
+        "top": "Freight"
+      },
+      "612109": {
+        "desc": "Misc. Freight Expense",
+        "type": "Expense",
+        "family": "Freight",
+        "group": "Freight",
+        "sub": "Freight",
+        "top": "Freight"
+      },
+      "621101": {
+        "desc": "Hull Repairs",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Hull & Superstructure Total",
+        "sub": "Hull Inspections & Treatments",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "621102": {
+        "desc": "Painting & Coating (Tanks & Hull)",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Hull & Superstructure Total",
+        "sub": "Hull Inspections & Treatments",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "621103": {
+        "desc": "Hull Cleaning and Propeller Polish",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Hull & Superstructure Total",
+        "sub": "Hull Inspections & Treatments",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "621104": {
+        "desc": "Shell Doors, FSD's. WTD's & Shell Openings",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Hull & Superstructure Total",
+        "sub": "Hull Inspections & Treatments",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "621105": {
+        "desc": "Storm Valves, Winel Valves, and Scupper Systems",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Hull & Superstructure Total",
+        "sub": "Hull Inspections & Treatments",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622101": {
+        "desc": "Compressed Air Systems",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Auxiliary Systems",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622102": {
+        "desc": "Fuel & Lube Oil Systems",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Auxiliary Systems",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622103": {
+        "desc": "Cooling Systems",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Auxiliary Systems",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622104": {
+        "desc": "Alternative Fuel Systems",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Auxiliary Systems",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622105": {
+        "desc": "Boilers and Steam Systems",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Auxiliary Systems",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622106": {
+        "desc": "Potable Water and Treatment Systems",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Auxiliary Systems",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622201": {
+        "desc": "Advanced Wastewater Treatment Systems",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Environmental Systems",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622202": {
+        "desc": "Grey and Black Water Systems",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Environmental Systems",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622203": {
+        "desc": "Exhaust Gas Cleaning Systems",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Environmental Systems",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622204": {
+        "desc": "Incinerator and Garbage Processing/Recycling Systems",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Environmental Systems",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622205": {
+        "desc": "Garbage Room and Equipment",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Environmental Systems",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622301": {
+        "desc": "Air Conditioning Plant, Maint. And Service",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "HVAC Systems and Refrigeration",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622302": {
+        "desc": "Heating Systems and Auxiliaries",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "HVAC Systems and Refrigeration",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622303": {
+        "desc": "Ventilation Systems and Auxiliaries",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "HVAC Systems and Refrigeration",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622304": {
+        "desc": "Pos./Nev. Compressors, Maint. and Service",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "HVAC Systems and Refrigeration",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622305": {
+        "desc": "Cold Rooms, Maint. And Service",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "HVAC Systems and Refrigeration",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622401": {
+        "desc": "Main/Emergency Power Distribution",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Electrical and Electronic Systems",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622402": {
+        "desc": "Electrical Distribution (GSP, Transformers etc.)",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Electrical and Electronic Systems",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622403": {
+        "desc": "Automation Systems",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Electrical and Electronic Systems",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622404": {
+        "desc": "Generator Maintenance and Service",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Electrical and Electronic Systems",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622405": {
+        "desc": "Interior and Exterior Lighting Maintenance",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Electrical and Electronic Systems",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622406": {
+        "desc": "Navigation & Communication Systems",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Electrical and Electronic Systems",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622407": {
+        "desc": "Eletrical Systems (Hotel)",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Electrical and Electronic Systems",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622408": {
+        "desc": "Elevators & Machinery",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Electrical and Electronic Systems",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622501": {
+        "desc": "Main Engines Maint. and Service",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Diesel Engines and Gas Turbines",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622502": {
+        "desc": "Aux. Engine Maint. and Service",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Diesel Engines and Gas Turbines",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622503": {
+        "desc": "Turbo Charger Maint. and Service",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Diesel Engines and Gas Turbines",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622504": {
+        "desc": "Gas Turbine Maint. and Service",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Diesel Engines and Gas Turbines",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622601": {
+        "desc": "Propulsion Pods Maint. and Service",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Propulsion and Maneuvering Equipment",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622602": {
+        "desc": "Cyclo Converters Maint. and Service",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Propulsion and Maneuvering Equipment",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622603": {
+        "desc": "Main Shafts and Bearings",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Propulsion and Maneuvering Equipment",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622604": {
+        "desc": "Gear, and OD Boxes",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Propulsion and Maneuvering Equipment",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622605": {
+        "desc": "Steering Gear and Pumps",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Propulsion and Maneuvering Equipment",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622606": {
+        "desc": "Stabilizers and HPU's",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Propulsion and Maneuvering Equipment",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "622607": {
+        "desc": "Thrusters and HPU's",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Engine Room, Maintenance and Service Total",
+        "sub": "Propulsion and Maneuvering Equipment",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "623101": {
+        "desc": "Deck Equipment Maintenance",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Deck Equipment, Maintenance and Service Total",
+        "sub": "Deck Equipment",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "623102": {
+        "desc": "Mooring Winches and Windlasses",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Deck Equipment, Maintenance and Service Total",
+        "sub": "Deck Equipment",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "623103": {
+        "desc": "Deck Cranes and Cargo Equipment",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Deck Equipment, Maintenance and Service Total",
+        "sub": "Deck Equipment",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "623201": {
+        "desc": "Fire Suppresion Systems",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Deck Equipment, Maintenance and Service Total",
+        "sub": "Safety and Lifesaving",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "623202": {
+        "desc": "Fire Detection Systems",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Deck Equipment, Maintenance and Service Total",
+        "sub": "Safety and Lifesaving",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "623203": {
+        "desc": "Loose Fire-Fighting Gear",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Deck Equipment, Maintenance and Service Total",
+        "sub": "Safety and Lifesaving",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "623204": {
+        "desc": "Emergency Communication Systems",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Deck Equipment, Maintenance and Service Total",
+        "sub": "Safety and Lifesaving",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "623205": {
+        "desc": "Life Saving Appliances Launching Arrangements and Systems",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Deck Equipment, Maintenance and Service Total",
+        "sub": "Safety and Lifesaving",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "623206": {
+        "desc": "Tender and Lifeboats Maint. and Service",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Deck Equipment, Maintenance and Service Total",
+        "sub": "Safety and Lifesaving",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "623207": {
+        "desc": "WTD's, FSD's, Draft Stops, and Divisions",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Deck Equipment, Maintenance and Service Total",
+        "sub": "Safety and Lifesaving",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "623301": {
+        "desc": "Fixed Security Equipment",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Deck Equipment, Maintenance and Service Total",
+        "sub": "Security",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "623302": {
+        "desc": "Loose Security Equipment",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Deck Equipment, Maintenance and Service Total",
+        "sub": "Security",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "623303": {
+        "desc": "CCTV and Surveillance",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Deck Equipment, Maintenance and Service Total",
+        "sub": "Security",
+        "top": "MARINE R&M EXPENSES"
+      },
+      "624101": {
+        "desc": "Vessel Projects - Baseline",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Vessel Projects Expense Total",
+        "sub": "Vessel Projects",
+        "top": "VESSEL PROJECTS & OVERHAULS"
+      },
+      "624201": {
+        "desc": "Main Engines",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Vessel Projects Expense Total",
+        "sub": "Overhauls",
+        "top": "VESSEL PROJECTS & OVERHAULS"
+      },
+      "624202": {
+        "desc": "Auxiliary Engines",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Vessel Projects Expense Total",
+        "sub": "Overhauls",
+        "top": "VESSEL PROJECTS & OVERHAULS"
+      },
+      "624203": {
+        "desc": "Generators and Rotating Machinery",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Vessel Projects Expense Total",
+        "sub": "Overhauls",
+        "top": "VESSEL PROJECTS & OVERHAULS"
+      },
+      "624204": {
+        "desc": "Gas Turbines",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Vessel Projects Expense Total",
+        "sub": "Overhauls",
+        "top": "VESSEL PROJECTS & OVERHAULS"
+      },
+      "624205": {
+        "desc": "Turbochargers",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Vessel Projects Expense Total",
+        "sub": "Overhauls",
+        "top": "VESSEL PROJECTS & OVERHAULS"
+      },
+      "624206": {
+        "desc": "AC Compressors",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Vessel Projects Expense Total",
+        "sub": "Overhauls",
+        "top": "VESSEL PROJECTS & OVERHAULS"
+      },
+      "624207": {
+        "desc": "Refrigeration Compressors",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Vessel Projects Expense Total",
+        "sub": "Overhauls",
+        "top": "VESSEL PROJECTS & OVERHAULS"
+      },
+      "624301": {
+        "desc": "Vessel Contracts (Marine R&M)",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "Vessel Projects Expense Total",
+        "sub": "Vessel Contracts",
+        "top": "VESSEL PROJECTS & OVERHAULS"
+      },
+      "625101": {
+        "desc": "Dry-Docking, Wharfage, and Services",
+        "type": "Expense",
+        "family": "Dry Dock",
+        "group": "Dry-Dock Expenses Total",
+        "sub": "Dry Dock Op Ex",
+        "top": "DRY-DOCK EXPENSES"
+      },
+      "625102": {
+        "desc": "Steel, Tanks, and Deck Covering",
+        "type": "Expense",
+        "family": "Dry Dock",
+        "group": "Dry-Dock Expenses Total",
+        "sub": "Dry Dock Op Ex",
+        "top": "DRY-DOCK EXPENSES"
+      },
+      "625103": {
+        "desc": "Main/Aux. Engines, Boilers, Associated Machinery",
+        "type": "Expense",
+        "family": "Dry Dock",
+        "group": "Dry-Dock Expenses Total",
+        "sub": "Dry Dock Op Ex",
+        "top": "DRY-DOCK EXPENSES"
+      },
+      "625104": {
+        "desc": "Propellers, Pods, Shafting, and Underwater Gear",
+        "type": "Expense",
+        "family": "Dry Dock",
+        "group": "Dry-Dock Expenses Total",
+        "sub": "Dry Dock Op Ex",
+        "top": "DRY-DOCK EXPENSES"
+      },
+      "625105": {
+        "desc": "Electrical",
+        "type": "Expense",
+        "family": "Dry Dock",
+        "group": "Dry-Dock Expenses Total",
+        "sub": "Dry Dock Op Ex",
+        "top": "DRY-DOCK EXPENSES"
+      },
+      "625106": {
+        "desc": "Refrigeration and HVAC",
+        "type": "Expense",
+        "family": "Dry Dock",
+        "group": "Dry-Dock Expenses Total",
+        "sub": "Dry Dock Op Ex",
+        "top": "DRY-DOCK EXPENSES"
+      },
+      "625107": {
+        "desc": "Deck, Safety, and Security Equipment",
+        "type": "Expense",
+        "family": "Dry Dock",
+        "group": "Dry-Dock Expenses Total",
+        "sub": "Dry Dock Op Ex",
+        "top": "DRY-DOCK EXPENSES"
+      },
+      "625108": {
+        "desc": "Hotel Technical",
+        "type": "Expense",
+        "family": "Dry Dock",
+        "group": "Dry-Dock Expenses Total",
+        "sub": "Dry Dock Op Ex",
+        "top": "DRY-DOCK EXPENSES"
+      },
+      "625109": {
+        "desc": "Owner Supplied Labor and Surveys",
+        "type": "Expense",
+        "family": "Dry Dock",
+        "group": "Dry-Dock Expenses Total",
+        "sub": "Dry Dock Op Ex",
+        "top": "DRY-DOCK EXPENSES"
+      },
+      "625110": {
+        "desc": "Dry-Dock Consumables",
+        "type": "Expense",
+        "family": "Dry Dock",
+        "group": "Dry-Dock Expenses Total",
+        "sub": "Dry Dock Op Ex",
+        "top": "DRY-DOCK EXPENSES"
+      },
+      "625111": {
+        "desc": "Paint and Associated Consumables",
+        "type": "Expense",
+        "family": "Dry Dock",
+        "group": "Dry-Dock Expenses Total",
+        "sub": "Dry Dock Op Ex",
+        "top": "DRY-DOCK EXPENSES"
+      },
+      "625112": {
+        "desc": "Dry-Dock Various Others",
+        "type": "Expense",
+        "family": "Dry Dock",
+        "group": "Dry-Dock Expenses Total",
+        "sub": "Dry Dock Op Ex",
+        "top": "DRY-DOCK EXPENSES"
+      },
+      "625113": {
+        "desc": "Hotel Refurbishment",
+        "type": "Expense",
+        "family": "Dry Dock",
+        "group": "Dry-Dock Expenses Total",
+        "sub": "Dry Dock Op Ex",
+        "top": "DRY-DOCK EXPENSES"
+      },
+      "625114": {
+        "desc": "Offloading - Drydock Opex",
+        "type": "Expense",
+        "family": "Dry Dock",
+        "group": "Dry-Dock Expenses Total",
+        "sub": "Dry Dock Op Ex",
+        "top": "DRY-DOCK EXPENSES"
+      },
+      "625201": {
+        "desc": "Dry-Docking, Wharfage, and Services (Deferred/Amortizable)",
+        "type": "Expense",
+        "family": "Dry Dock",
+        "group": "Dry-Dock Expenses Total",
+        "sub": "Dry-Dock Deferred",
+        "top": "DRY-DOCK EXPENSES"
+      },
+      "625202": {
+        "desc": "Steel, Tanks, and Deck Covering (Deferred/Amortizable)",
+        "type": "Expense",
+        "family": "Dry Dock",
+        "group": "Dry-Dock Expenses Total",
+        "sub": "Dry-Dock Deferred",
+        "top": "DRY-DOCK EXPENSES"
+      },
+      "625203": {
+        "desc": "Main/Aux. Engines, Boilers, Associated Machinery (Deferred/Amortizable)",
+        "type": "Expense",
+        "family": "Dry Dock",
+        "group": "Dry-Dock Expenses Total",
+        "sub": "Dry-Dock Deferred",
+        "top": "DRY-DOCK EXPENSES"
+      },
+      "625204": {
+        "desc": "Propellers, Pods, Shafting, and Underwater Gear (Deferred/Amortizable)",
+        "type": "Expense",
+        "family": "Dry Dock",
+        "group": "Dry-Dock Expenses Total",
+        "sub": "Dry-Dock Deferred",
+        "top": "DRY-DOCK EXPENSES"
+      },
+      "625205": {
+        "desc": "Electrical (Deferred/Amortizable)",
+        "type": "Expense",
+        "family": "Dry Dock",
+        "group": "Dry-Dock Expenses Total",
+        "sub": "Dry-Dock Deferred",
+        "top": "DRY-DOCK EXPENSES"
+      },
+      "625206": {
+        "desc": "Offloading - DryDock Deferred",
+        "type": "Expense",
+        "family": "Dry Dock",
+        "group": "Dry-Dock Expenses Total",
+        "sub": "Dry-Dock Deferred",
+        "top": "DRY-DOCK EXPENSES"
+      },
+      "625207": {
+        "desc": "Deck, Safety, and Security Equipment (Deferred/Amortizable)",
+        "type": "Expense",
+        "family": "Dry Dock",
+        "group": "Dry-Dock Expenses Total",
+        "sub": "Dry-Dock Deferred",
+        "top": "DRY-DOCK EXPENSES"
+      },
+      "625208": {
+        "desc": "Owner Supplied Labor and Surveys (Deferred/Amortizable)",
+        "type": "Expense",
+        "family": "Dry Dock",
+        "group": "Dry-Dock Expenses Total",
+        "sub": "Dry-Dock Deferred",
+        "top": "DRY-DOCK EXPENSES"
+      },
+      "625209": {
+        "desc": "Dry-Dock Consumables (Deferred/Amortizable)",
+        "type": "Expense",
+        "family": "Dry Dock",
+        "group": "Dry-Dock Expenses Total",
+        "sub": "Dry-Dock Deferred",
+        "top": "DRY-DOCK EXPENSES"
+      },
+      "625210": {
+        "desc": "Paint and Associated Consumables (Deferred/Amortizable)",
+        "type": "Expense",
+        "family": "Dry Dock",
+        "group": "Dry-Dock Expenses Total",
+        "sub": "Dry-Dock Deferred",
+        "top": "DRY-DOCK EXPENSES"
+      },
+      "625211": {
+        "desc": "Dry-Dock Various Others (Deferred/Amortizable)",
+        "type": "Expense",
+        "family": "Dry Dock",
+        "group": "Dry-Dock Expenses Total",
+        "sub": "Dry-Dock Deferred",
+        "top": "DRY-DOCK EXPENSES"
+      },
+      "626101": {
+        "desc": "Marine Deductibles (Not AMOS/PO)-Damage",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "MARINE CLAIMS, CLASS & SURVEYS (name TBC)",
+        "sub": "Marine Deductibles",
+        "top": "MARINE CLAIMS, CLASS & SURVEYS (name TBC)"
+      },
+      "626201": {
+        "desc": "Marine Claims (Not AMOS/PO)-Yard Claims",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "MARINE CLAIMS, CLASS & SURVEYS (name TBC)",
+        "sub": "Marine Claims",
+        "top": "MARINE CLAIMS, CLASS & SURVEYS (name TBC)"
+      },
+      "626301": {
+        "desc": "Class Contractual Fees",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "MARINE CLAIMS, CLASS & SURVEYS (name TBC)",
+        "sub": "Class & Flag Fees and Surveys",
+        "top": "MARINE CLAIMS, CLASS & SURVEYS (name TBC)"
+      },
+      "626302": {
+        "desc": "Class Fees & Flag Fees (Non-Contractual)",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "MARINE CLAIMS, CLASS & SURVEYS (name TBC)",
+        "sub": "Class & Flag Fees and Surveys",
+        "top": "MARINE CLAIMS, CLASS & SURVEYS (name TBC)"
+      },
+      "626303": {
+        "desc": "Class Surveys (Non-Contractual)",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "MARINE CLAIMS, CLASS & SURVEYS (name TBC)",
+        "sub": "Class & Flag Fees and Surveys",
+        "top": "MARINE CLAIMS, CLASS & SURVEYS (name TBC)"
+      },
+      "626401": {
+        "desc": "Inspections and Surveys (Contractors)",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "MARINE CLAIMS, CLASS & SURVEYS (name TBC)",
+        "sub": "Inspections, Consultancy & Compliance",
+        "top": "MARINE CLAIMS, CLASS & SURVEYS (name TBC)"
+      },
+      "626402": {
+        "desc": "Consultancy Fees",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "MARINE CLAIMS, CLASS & SURVEYS (name TBC)",
+        "sub": "Inspections, Consultancy & Compliance",
+        "top": "MARINE CLAIMS, CLASS & SURVEYS (name TBC)"
+      },
+      "626403": {
+        "desc": "Compliance Fees (Fines)",
+        "type": "Expense",
+        "family": "Marine R&M",
+        "group": "MARINE CLAIMS, CLASS & SURVEYS (name TBC)",
+        "sub": "Inspections, Consultancy & Compliance",
+        "top": "MARINE CLAIMS, CLASS & SURVEYS (name TBC)"
+      },
+      "631101": {
+        "desc": "Main Laundry Washers and Dryers",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Laundry equipment",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "631102": {
+        "desc": "Ancillary Laundry Equipment",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Laundry equipment",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "631103": {
+        "desc": "Self Service Laundrettes",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Laundry equipment",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "631201": {
+        "desc": "Galley Equipment",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Galley, Bar, and Catering Equipment",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "631202": {
+        "desc": "Bar Equipment",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Galley, Bar, and Catering Equipment",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "631203": {
+        "desc": "Stand Alone Fridges and Freezers",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Galley, Bar, and Catering Equipment",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "631204": {
+        "desc": "Pantry Equipment and Ice Machines",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Galley, Bar, and Catering Equipment",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "631205": {
+        "desc": "Catering Equipment",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Galley, Bar, and Catering Equipment",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "631206": {
+        "desc": "Main Dishwashers",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Galley, Bar, and Catering Equipment",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "631207": {
+        "desc": "Undercounter Dish- and Glasswashers",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Galley, Bar, and Catering Equipment",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "631301": {
+        "desc": "Grey Water Evacuation Systems",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Accomodation GW, BW, and PW Systems",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "631302": {
+        "desc": "Black Water Evacuation Systems",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Accomodation GW, BW, and PW Systems",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "631303": {
+        "desc": "Potable Water Distribution Systems",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Accomodation GW, BW, and PW Systems",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "631401": {
+        "desc": "Crew and Guest TVs",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Accomodation Technical",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "631402": {
+        "desc": "Doors and Locks",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Accomodation Technical",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "631403": {
+        "desc": "Guest Safes",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Accomodation Technical",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "631404": {
+        "desc": "Mini Bar and Mini Fridges",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Accomodation Technical",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "631501": {
+        "desc": "Pools and Machinery",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Pools, Water Attractions, and Recreational Water Features",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "631502": {
+        "desc": "Jacuzzi's and Machinery",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Pools, Water Attractions, and Recreational Water Features",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "631503": {
+        "desc": "Water Attractions and Machinery",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Pools, Water Attractions, and Recreational Water Features",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "631504": {
+        "desc": "Recreational Water Facilities (Other)",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Pools, Water Attractions, and Recreational Water Features",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "631601": {
+        "desc": "Sports Equipment Maint. and Service",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Sports, Gym and Entertainment Equipment (Technical)",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "631602": {
+        "desc": "Gym Equipment - Maint. and Service",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Sports, Gym and Entertainment Equipment (Technical)",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "631603": {
+        "desc": "Entertainment Equipment Maint. and Service",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Sports, Gym and Entertainment Equipment (Technical)",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "631701": {
+        "desc": "Pest Management and Equipment",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Public Health Technical Compliance",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "631702": {
+        "desc": "Public Health Technical Compliance (Others)",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Public Health Technical Compliance",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "631801": {
+        "desc": "Hotel Technical Projects",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Technical Total",
+        "sub": "Hotel Techical Projects",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632101": {
+        "desc": "Flooring - Baseline",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Flooring",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632201": {
+        "desc": "Upholstery - Baseline",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Upholstery",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632202": {
+        "desc": "Upholstery - Drydock Opex",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Upholstery",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632203": {
+        "desc": "Upholstery - DryDock Deferred",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Upholstery",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632204": {
+        "desc": "Upholstery - Damage",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Upholstery",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632301": {
+        "desc": "Drapery - Baseline",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Drapery",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632302": {
+        "desc": "Drapery - Drydock Opex",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Drapery",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632303": {
+        "desc": "Drapery - DryDock Deferred",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Drapery",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632304": {
+        "desc": "Drapery - Damage",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Drapery",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632401": {
+        "desc": "Furniture & Fixtures - Baseline",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Furniture & Fixtures",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632402": {
+        "desc": "Furniture & Fixtures - Drydock Opex",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Furniture & Fixtures",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632403": {
+        "desc": "Furniture & Fixtures - DryDock Deferred",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Furniture & Fixtures",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632404": {
+        "desc": "Furniture & Fixtures - Damage",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Furniture & Fixtures",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632501": {
+        "desc": "Bathrooms - Baseline",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Bathrooms",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632502": {
+        "desc": "Bathrooms - Drydock Opex",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Bathrooms",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632503": {
+        "desc": "Bathrooms - DryDock Deferred",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Bathrooms",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632504": {
+        "desc": "Bathrooms - Damage",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Bathrooms",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632601": {
+        "desc": "Wall Coverings - Baseline",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Wall Coverings",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632602": {
+        "desc": "Wall Coverings - Drydock Opex",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Wall Coverings",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632603": {
+        "desc": "Wall Coverings - DryDock Deferred",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Wall Coverings",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632604": {
+        "desc": "Wall Coverings - Damage",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Wall Coverings",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632701": {
+        "desc": "Landscaping - Baseline",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Landscaping",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632702": {
+        "desc": "Landscaping - Drydock Opex",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Landscaping",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632703": {
+        "desc": "Landscaping - DryDock Deferred",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Landscaping",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632704": {
+        "desc": "Landscaping - Damage",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Landscaping",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632801": {
+        "desc": "Signage - Baseline",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Signage",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632802": {
+        "desc": "Signage - Drydock Opex",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Signage",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632803": {
+        "desc": "Signage - DryDock Deferred",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Signage",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "632804": {
+        "desc": "Signage - Damage",
+        "type": "Expense",
+        "family": "Hotel Technical",
+        "group": "Hotel Refurbishment Total",
+        "sub": "Signage",
+        "top": "HOTEL R&M EXPENSES"
+      },
+      "641101": {
+        "desc": "Offloading - Baseline",
+        "type": "Expense",
+        "family": "Vessel Operating",
+        "group": "VESSEL OPERATING EXPENSES (name TBC)",
+        "sub": "Offloading",
+        "top": "VESSEL OPERATING EXPENSES (name TBC)"
+      },
+      "641201": {
+        "desc": "Misc/Perm Accrual (Not AMOS/PO)-Baseline",
+        "type": "Expense",
+        "family": "Vessel Operating",
+        "group": "VESSEL OPERATING EXPENSES (name TBC)",
+        "sub": "Miscellaneous / Permanent Accruals",
+        "top": "VESSEL OPERATING EXPENSES (name TBC)"
+      },
+      "641301": {
+        "desc": "Water - Baseline",
+        "type": "Expense",
+        "family": "Vessel Operating",
+        "group": "VESSEL OPERATING EXPENSES (name TBC)",
+        "sub": "Water",
+        "top": "VESSEL OPERATING EXPENSES (name TBC)"
+      },
+      "641302": {
+        "desc": "Water - Drydock Opex",
+        "type": "Expense",
+        "family": "Vessel Operating",
+        "group": "VESSEL OPERATING EXPENSES (name TBC)",
+        "sub": "Water",
+        "top": "VESSEL OPERATING EXPENSES (name TBC)"
+      },
+      "641303": {
+        "desc": "Water - DryDock Deferred",
+        "type": "Expense",
+        "family": "Vessel Operating",
+        "group": "VESSEL OPERATING EXPENSES (name TBC)",
+        "sub": "Water",
+        "top": "VESSEL OPERATING EXPENSES (name TBC)"
+      },
+      "641401": {
+        "desc": "Internet & Telephone - Baseline",
+        "type": "Expense",
+        "family": "Vessel Operating",
+        "group": "VESSEL OPERATING EXPENSES (name TBC)",
+        "sub": "Internet & Telephone",
+        "top": "VESSEL OPERATING EXPENSES (name TBC)"
+      },
+      "641402": {
+        "desc": "Internet & Telephone - Drydock Opex",
+        "type": "Expense",
+        "family": "Vessel Operating",
+        "group": "VESSEL OPERATING EXPENSES (name TBC)",
+        "sub": "Internet & Telephone",
+        "top": "VESSEL OPERATING EXPENSES (name TBC)"
+      },
+      "641403": {
+        "desc": "Internet & Telephone - DryDock Deferred",
+        "type": "Expense",
+        "family": "Vessel Operating",
+        "group": "VESSEL OPERATING EXPENSES (name TBC)",
+        "sub": "Internet & Telephone",
+        "top": "VESSEL OPERATING EXPENSES (name TBC)"
+      },
+      "651101": {
+        "desc": "Nautical Store - Baseline",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "Nautical Store",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651201": {
+        "desc": "Tools & Instruments - Baseline",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "Tools & Instruments",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651301": {
+        "desc": "Paints & Coatings - Baseline",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "Paints & Coatings",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651401": {
+        "desc": "Lube Oil (Bulk)",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "Lube Oil & Lubricants",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651402": {
+        "desc": "Lubricants and Hydraulic Oil",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "Lube Oil & Lubricants",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651403": {
+        "desc": "Greases",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "Lube Oil & Lubricants",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651404": {
+        "desc": "Lubrication Oils (Other)",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "Lube Oil & Lubricants",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651501": {
+        "desc": "Chemical Additives",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "Chemical Additives & Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651502": {
+        "desc": "Cleaning Supplies",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "Chemical Additives & Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651503": {
+        "desc": "Chemical Supplies",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "Chemical Additives & Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651601": {
+        "desc": "Ropes, Wires & Cargo Gear",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651602": {
+        "desc": "Pollution Control (SOPEP) Equipment",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651603": {
+        "desc": "Personal Protection Equipment (PPE)",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651604": {
+        "desc": "Aquatics Supplies",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651701": {
+        "desc": "Consumables Fixed Contracts",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "Consumables Contracts",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651702": {
+        "desc": "Chemical Supplies - Baseline",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "Consumables Contracts",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651801": {
+        "desc": "Fittings, Fasteners and General Consumables",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "Steel and Pipe, Fittings and Consumables",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651802": {
+        "desc": "Welding Supplies and Material",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "Steel and Pipe, Fittings and Consumables",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651803": {
+        "desc": "Steel, and Pipe Material",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "Steel and Pipe, Fittings and Consumables",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651804": {
+        "desc": "Steel and Pipe, Fittings and Consumables (Other)",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "Steel and Pipe, Fittings and Consumables",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651901": {
+        "desc": "Gen Supplies",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651902": {
+        "desc": "Paper Supplies & Disposables",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651903": {
+        "desc": "Electrical Supplies",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651904": {
+        "desc": "Stationary & Printing",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651905": {
+        "desc": "Printshop Supplies",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651906": {
+        "desc": "Flowers/Plants",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651907": {
+        "desc": "Decorations",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651908": {
+        "desc": "Hospital & Medical Supplies",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651909": {
+        "desc": "Menu & Inserts",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651910": {
+        "desc": "Materials, Wood, Glass, Plexi",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651911": {
+        "desc": "Slot Parts",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651912": {
+        "desc": "Arcade Parts",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651913": {
+        "desc": "Gaming Supplies",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651914": {
+        "desc": "Toilet Paper, Tissues",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651915": {
+        "desc": "Paper Goods, Bag Tags, Et",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651916": {
+        "desc": "Paint, Batteries, Filters",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651917": {
+        "desc": "Cabin Consumables",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651918": {
+        "desc": "Cabin Consmbls-Robes",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651919": {
+        "desc": "Games and Sports",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651920": {
+        "desc": "Crew Medication Program",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651921": {
+        "desc": "Gifts & Prizes",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651922": {
+        "desc": "Rover Supplies",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651923": {
+        "desc": "Kids and Teens Prizes",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651924": {
+        "desc": "Crew cabin consumables",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651925": {
+        "desc": "Expedition Consumables",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651926": {
+        "desc": "Maintenance Supplies",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "651927": {
+        "desc": "Aqua Park",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Consumables Total",
+        "sub": "General Supplies",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "652403": {
+        "desc": "Casino Signage Replacement",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Replaceables Total",
+        "sub": "Replaceable Equipment (name TBC)",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "652407": {
+        "desc": "Floor Care Equipment",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Replaceables Total",
+        "sub": "Replaceable Equipment (name TBC)",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "653101": {
+        "desc": "Uniform Replaceables",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Crew Uniforms Replaceables Total",
+        "sub": "Uniforms - Replacement",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "653102": {
+        "desc": "Uniforms Safety Shoes",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Crew Uniforms Replaceables Total",
+        "sub": "Uniforms - Replacement",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "653103": {
+        "desc": "Uniforms Replaceables - Expedition",
+        "type": "Expense",
+        "family": "C&R",
+        "group": "Crew Uniforms Replaceables Total",
+        "sub": "Uniforms - Replacement",
+        "top": "CONSUMABLES & REPLACEABLES"
+      },
+      "662106": {
+        "desc": "R&M Project Sound and Light",
+        "type": "Expense",
+        "family": "Other (AMOS defaults)",
+        "group": "Account group 6621xx (name TBC)",
+        "sub": "Account group 6621xx (name TBC)",
+        "top": "Account group 6621xx (name TBC)"
+      },
+      "671108": {
+        "desc": "Private Dest - Maintenance",
+        "type": "Expense",
+        "family": "Other (AMOS defaults)",
+        "group": "Account group 6711xx (name TBC)",
+        "sub": "Account group 6711xx (name TBC)",
+        "top": "Account group 6711xx (name TBC)"
+      }
+    },
+    "stockClass": [
+      {
+        "old": "402.6203.3000",
+        "oldDesc": "Nautical Stores",
+        "code": "DCK",
+        "cls": "DCK: DECK",
+        "org": "3010",
+        "orgName": "Nautical",
+        "acct": "625107",
+        "acctDesc": "Deck, Safety, and Security Equipment"
+      },
+      {
+        "old": "402.6203.3100",
+        "oldDesc": "Ropes,Wires & Cargo Gear",
+        "code": "DCK",
+        "cls": "DCK: DECK",
+        "org": "3010",
+        "orgName": "Nautical",
+        "acct": "625107",
+        "acctDesc": "Deck, Safety, and Security Equipment"
+      },
+      {
+        "old": "402.6203.3600",
+        "oldDesc": "Painting Equipment",
+        "code": "DCK",
+        "cls": "DCK: DECK",
+        "org": "3010",
+        "orgName": "Nautical",
+        "acct": "625107",
+        "acctDesc": "Deck, Safety, and Security Equipment"
+      },
+      {
+        "old": "402.6203.3700",
+        "oldDesc": "Cleaning Material & Equip.",
+        "code": "DCK",
+        "cls": "DCK: DECK",
+        "org": "3010",
+        "orgName": "Nautical",
+        "acct": "625107",
+        "acctDesc": "Deck, Safety, and Security Equipment"
+      },
+      {
+        "old": "402.6204.4000",
+        "oldDesc": "Hull & Superstructure",
+        "code": "DCK",
+        "cls": "DCK: DECK",
+        "org": "3010",
+        "orgName": "Nautical",
+        "acct": "625107",
+        "acctDesc": "Deck, Safety, and Security Equipment"
+      },
+      {
+        "old": "402.6204.4300",
+        "oldDesc": "Mooring Equip. & Gangways",
+        "code": "DCK",
+        "cls": "DCK: DECK",
+        "org": "3010",
+        "orgName": "Nautical",
+        "acct": "625107",
+        "acctDesc": "Deck, Safety, and Security Equipment"
+      },
+      {
+        "old": "402.6204.4457",
+        "oldDesc": "Firefighting Equipment",
+        "code": "DSF",
+        "cls": "DCK: SAFETY",
+        "org": "3010",
+        "orgName": "Nautical",
+        "acct": "625107",
+        "acctDesc": "Deck, Safety, and Security Equipment"
+      },
+      {
+        "old": "402.6204.4463",
+        "oldDesc": "Lifesaving Equipment",
+        "code": "DSF",
+        "cls": "DCK: SAFETY",
+        "org": "3010",
+        "orgName": "Nautical",
+        "acct": "625107",
+        "acctDesc": "Deck, Safety, and Security Equipment"
+      },
+      {
+        "old": "402.6204.4464",
+        "oldDesc": "Security Equipment & Other",
+        "code": "DSC",
+        "cls": "DSC: SECURITY EQUIPMENT",
+        "org": "3010",
+        "orgName": "Nautical",
+        "acct": "625107",
+        "acctDesc": "Deck, Safety, and Security Equipment"
+      },
+      {
+        "old": "402.6203.3300",
+        "oldDesc": "Pollution ctrl/pers sfty Eq",
+        "code": "DWS",
+        "cls": "DCK: WASTE STREAMS",
+        "org": "3011",
+        "orgName": "Environmental",
+        "acct": "622204",
+        "acctDesc": "Incinerator and Garbage Processing/Recycling Systems"
+      },
+      {
+        "old": "402.6204.4330",
+        "oldDesc": "Sewage, Garb. Hndlg & Inciner.",
+        "code": "EWS",
+        "cls": "ENG: WASTE PROCESSING EQUIPMENT",
+        "org": "3011",
+        "orgName": "Environmental",
+        "acct": "622204",
+        "acctDesc": "Incinerator and Garbage Processing/Recycling Systems"
+      },
+      {
+        "old": "402.6209.9930",
+        "oldDesc": "Waste Related Taxes",
+        "code": "DWS",
+        "cls": "DCK: WASTE STREAMS",
+        "org": "3011",
+        "orgName": "Environmental",
+        "acct": "622204",
+        "acctDesc": "Incinerator and Garbage Processing/Recycling Systems"
+      },
+      {
+        "old": "402.6209.9991",
+        "oldDesc": "Hazardous & Other Reg. Waste",
+        "code": "DWS",
+        "cls": "DCK: WASTE STREAMS",
+        "org": "3011",
+        "orgName": "Environmental",
+        "acct": "622204",
+        "acctDesc": "Incinerator and Garbage Processing/Recycling Systems"
+      },
+      {
+        "old": "402.6209.9994",
+        "oldDesc": "Bilge Water",
+        "code": "DWS",
+        "cls": "DCK: WASTE STREAMS",
+        "org": "3011",
+        "orgName": "Environmental",
+        "acct": "622204",
+        "acctDesc": "Incinerator and Garbage Processing/Recycling Systems"
+      },
+      {
+        "old": "402.6209.9995",
+        "oldDesc": "Sludge Removal",
+        "code": "DWS",
+        "cls": "DCK: WASTE STREAMS",
+        "org": "3011",
+        "orgName": "Environmental",
+        "acct": "622204",
+        "acctDesc": "Incinerator and Garbage Processing/Recycling Systems"
+      },
+      {
+        "old": "402.6209.9996",
+        "oldDesc": "Sewage Removal",
+        "code": "DWS",
+        "cls": "DCK: WASTE STREAMS",
+        "org": "3011",
+        "orgName": "Environmental",
+        "acct": "622204",
+        "acctDesc": "Incinerator and Garbage Processing/Recycling Systems"
+      },
+      {
+        "old": "402.6209.9997",
+        "oldDesc": "Grey Water Removal",
+        "code": "DWS",
+        "cls": "DCK: WASTE STREAMS",
+        "org": "3011",
+        "orgName": "Environmental",
+        "acct": "622204",
+        "acctDesc": "Incinerator and Garbage Processing/Recycling Systems"
+      },
+      {
+        "old": "455.6169",
+        "oldDesc": "Misc. Cost of Sales",
+        "code": "DWS",
+        "cls": "DCK: WASTE STREAMS",
+        "org": "3011",
+        "orgName": "Environmental",
+        "acct": "622204",
+        "acctDesc": "Incinerator and Garbage Processing/Recycling Systems"
+      },
+      {
+        "old": "x",
+        "oldDesc": "x",
+        "code": "TEC",
+        "cls": "TEC: TECHNOLOGY",
+        "org": "3021",
+        "orgName": "Marine Technical",
+        "acct": "624201",
+        "acctDesc": "Main Engines"
+      },
+      {
+        "old": "402.6204.4180",
+        "oldDesc": "Office and Engraving Equipment",
+        "code": "FTC",
+        "cls": "FAC: TECHNOLOGY",
+        "org": "3023",
+        "orgName": "Hotel Technical",
+        "acct": "625108",
+        "acctDesc": "Hotel Technical"
+      },
+      {
+        "old": "406.6204.4106",
+        "oldDesc": "Hotel Maintenance Misc.",
+        "code": "FFC",
+        "cls": "FAC: FACILITIES",
+        "org": "3023",
+        "orgName": "Hotel Technical",
+        "acct": "625108",
+        "acctDesc": "Hotel Technical"
+      },
+      {
+        "old": "406.6204.4105",
+        "oldDesc": "Lighting",
+        "code": "FLG",
+        "cls": "FAC: LIGHTING",
+        "org": "3023",
+        "orgName": "Hotel Technical",
+        "acct": "622405",
+        "acctDesc": "Interior and Exterior Lighting Maintenance"
+      },
+      {
+        "old": "406.6204.4100",
+        "oldDesc": "Laundry Equipment",
+        "code": "FLA",
+        "cls": "FAC: LAUNDRY EQUIPMENT",
+        "org": "3023",
+        "orgName": "Hotel Technical",
+        "acct": "631101",
+        "acctDesc": "Main Laundry Washers and Dryers"
+      },
+      {
+        "old": "406.6204.4101",
+        "oldDesc": "Galley Equipment",
+        "code": "FGA",
+        "cls": "FAC: GALLEY",
+        "org": "3023",
+        "orgName": "Hotel Technical",
+        "acct": "631201",
+        "acctDesc": "Galley Equipment"
+      },
+      {
+        "old": "406.6204.4102",
+        "oldDesc": "Diswashers",
+        "code": "FGA",
+        "cls": "FAC: GALLEY",
+        "org": "3023",
+        "orgName": "Hotel Technical",
+        "acct": "631201",
+        "acctDesc": "Galley Equipment"
+      },
+      {
+        "old": "406.6204.4103",
+        "oldDesc": "Sanitary Equipment",
+        "code": "FSN",
+        "cls": "FAC: SANITARY EQUIPMENT",
+        "org": "3023",
+        "orgName": "Hotel Technical",
+        "acct": "622205",
+        "acctDesc": "Garbage Room and Equipment"
+      },
+      {
+        "old": "406.6204.4104",
+        "oldDesc": "Water Features and Attractions",
+        "code": "FFC",
+        "cls": "FAC: FACILITIES",
+        "org": "3023",
+        "orgName": "Hotel Technical",
+        "acct": "625108",
+        "acctDesc": "Hotel Technical"
+      },
+      {
+        "old": "486.7320",
+        "oldDesc": "Floor Care Equipment",
+        "code": "HSF",
+        "cls": "HSK: FLOOR CARE EQUIPMENT",
+        "org": "3023",
+        "orgName": "Hotel Technical",
+        "acct": "652407",
+        "acctDesc": "Floor Care Equipment"
+      },
+      {
+        "old": "486.7321",
+        "oldDesc": "Deck Equipment",
+        "code": "HSD",
+        "cls": "HSK: DECK",
+        "org": "3023",
+        "orgName": "Hotel Technical",
+        "acct": "625108",
+        "acctDesc": "Hotel Technical"
+      },
+      {
+        "old": "459.6409",
+        "oldDesc": "Equipment R&M",
+        "code": "FFC",
+        "cls": "FAC: FACILITIES",
+        "org": "3023",
+        "orgName": "Hotel Technical",
+        "acct": "625108",
+        "acctDesc": "Hotel Technical"
+      },
+      {
+        "old": "x",
+        "oldDesc": "x",
+        "code": "FEL",
+        "cls": "FEL: ELECTRICAL",
+        "org": "3023",
+        "orgName": "Hotel Technical",
+        "acct": "622407",
+        "acctDesc": "Eletrical Systems (Hotel)"
+      },
+      {
+        "old": "x",
+        "oldDesc": "x",
+        "code": "FFL",
+        "cls": "FFL: FLOOR CARE EQUIPMENT",
+        "org": "3023",
+        "orgName": "Hotel Technical",
+        "acct": "652407",
+        "acctDesc": "Floor Care Equipment"
+      },
+      {
+        "old": "x",
+        "oldDesc": "x",
+        "code": "FWO",
+        "cls": "FWO: WOOD-GLASS-PLEXI",
+        "org": "3023",
+        "orgName": "Hotel Technical",
+        "acct": "651910",
+        "acctDesc": "Materials, Wood, Glass, Plexi"
+      },
+      {
+        "old": "402.6203.3400",
+        "oldDesc": "Tools & Instruments",
+        "code": "ENI",
+        "cls": "ENG: TOOLS-INSTRUMENTS",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "651201",
+        "acctDesc": "Tools & Instruments - Baseline"
+      },
+      {
+        "old": "402.6203.3800",
+        "oldDesc": "Lube Oil & Lubricants",
+        "code": "ENL",
+        "cls": "ENG: LUBES-CHEMICALS",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "651702",
+        "acctDesc": "Chemical Supplies - Baseline"
+      },
+      {
+        "old": "402.6203.3810",
+        "oldDesc": "Chemical Additives",
+        "code": "ENL",
+        "cls": "ENG: LUBES-CHEMICALS",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "651702",
+        "acctDesc": "Chemical Supplies - Baseline"
+      },
+      {
+        "old": "402.6203.3910",
+        "oldDesc": "Welding Materials",
+        "code": "ENW",
+        "cls": "ENG: WELDING MATERIALS-EQUIPMENT",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "651802",
+        "acctDesc": "Welding Supplies and Material"
+      },
+      {
+        "old": "402.6203.3960",
+        "oldDesc": "Pipe & Pipe Fittings",
+        "code": "ENP",
+        "cls": "ENG: PIPES-VALVES-FITTINGS",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "651801",
+        "acctDesc": "Fittings, Fasteners and General Consumables"
+      },
+      {
+        "old": "402.6203.3970",
+        "oldDesc": "Steel,Metals and Fasteners",
+        "code": "ENM",
+        "cls": "ENG: METALS-FASTENERS",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "651801",
+        "acctDesc": "Fittings, Fasteners and General Consumables"
+      },
+      {
+        "old": "402.6204.4200",
+        "oldDesc": "Lifting and Transport",
+        "code": "END",
+        "cls": "ENG: DECK",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "623101",
+        "acctDesc": "Deck Equipment Maintenance"
+      },
+      {
+        "old": "402.6204.4209",
+        "oldDesc": "R & M Lifting & Transport",
+        "code": "ENG",
+        "cls": "ENG: ENGINE",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "624201",
+        "acctDesc": "Main Engines"
+      },
+      {
+        "old": "402.6204.4302",
+        "oldDesc": "Mooring & Anchor Winches",
+        "code": "END",
+        "cls": "ENG: DECK",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "623101",
+        "acctDesc": "Deck Equipment Maintenance"
+      },
+      {
+        "old": "402.6204.4310",
+        "oldDesc": "FW Generators incl Pumps",
+        "code": "ENG",
+        "cls": "ENG: ENGINE",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "624201",
+        "acctDesc": "Main Engines"
+      },
+      {
+        "old": "402.6204.4320",
+        "oldDesc": "Steer. Gear,Thrusters &Stabil.",
+        "code": "ENS",
+        "cls": "ENG: PROPULSION-STEERING",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "622601",
+        "acctDesc": "Propulsion Pods Maint. and Service"
+      },
+      {
+        "old": "402.6204.4350",
+        "oldDesc": "Air Conditioning Equipment",
+        "code": "ENG",
+        "cls": "ENG: ENGINE",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "624201",
+        "acctDesc": "Main Engines"
+      },
+      {
+        "old": "402.6204.4380",
+        "oldDesc": "Watertight doors",
+        "code": "END",
+        "cls": "ENG: DECK",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "623101",
+        "acctDesc": "Deck Equipment Maintenance"
+      },
+      {
+        "old": "402.6204.4452",
+        "oldDesc": "Fixed Fire Extinguish. Plants",
+        "code": "ENG",
+        "cls": "ENG: ENGINE",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "624201",
+        "acctDesc": "Main Engines"
+      },
+      {
+        "old": "402.6204.4465",
+        "oldDesc": "Lifeboat Engines & Spa",
+        "code": "END",
+        "cls": "ENG: DECK",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "623101",
+        "acctDesc": "Deck Equipment Maintenance"
+      },
+      {
+        "old": "402.6204.4500",
+        "oldDesc": "Engines",
+        "code": "ENG",
+        "cls": "ENG: ENGINE",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "624201",
+        "acctDesc": "Main Engines"
+      },
+      {
+        "old": "402.6204.4529",
+        "oldDesc": "Exhaust gas system",
+        "code": "ENG",
+        "cls": "ENG: ENGINE",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "624201",
+        "acctDesc": "Main Engines"
+      },
+      {
+        "old": "402.6204.4580",
+        "oldDesc": "Reduct. Gear Shafts&Propellers",
+        "code": "ENS",
+        "cls": "ENG: PROPULSION-STEERING",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "622601",
+        "acctDesc": "Propulsion Pods Maint. and Service"
+      },
+      {
+        "old": "402.6204.4583",
+        "oldDesc": "Propellers w/ shafts",
+        "code": "ENG",
+        "cls": "ENG: ENGINE",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "624201",
+        "acctDesc": "Main Engines"
+      },
+      {
+        "old": "402.6204.4600",
+        "oldDesc": "Cooling Systems",
+        "code": "ENG",
+        "cls": "ENG: ENGINE",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "624201",
+        "acctDesc": "Main Engines"
+      },
+      {
+        "old": "402.6204.4610",
+        "oldDesc": "Lube Oil Systems",
+        "code": "ENG",
+        "cls": "ENG: ENGINE",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "624201",
+        "acctDesc": "Main Engines"
+      },
+      {
+        "old": "402.6204.4620",
+        "oldDesc": "Fuel Oil System",
+        "code": "ENG",
+        "cls": "ENG: ENGINE",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "624201",
+        "acctDesc": "Main Engines"
+      },
+      {
+        "old": "402.6204.4630",
+        "oldDesc": "Air Pressure Systems",
+        "code": "ENG",
+        "cls": "ENG: ENGINE",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "624201",
+        "acctDesc": "Main Engines"
+      },
+      {
+        "old": "402.6204.4640",
+        "oldDesc": "Boiler Plant",
+        "code": "ENG",
+        "cls": "ENG: ENGINE",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "624201",
+        "acctDesc": "Main Engines"
+      },
+      {
+        "old": "402.6204.4650",
+        "oldDesc": "Bilge, Ballast & Fire Systems",
+        "code": "ENG",
+        "cls": "ENG: ENGINE",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "624201",
+        "acctDesc": "Main Engines"
+      },
+      {
+        "old": "402.6204.4690",
+        "oldDesc": "Wrkshp Machinery-Deck/Eng/Elec",
+        "code": "END",
+        "cls": "ENG: DECK",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "623101",
+        "acctDesc": "Deck Equipment Maintenance"
+      },
+      {
+        "old": "402.6204.4901",
+        "oldDesc": "Voyage repairmen gen. repairs",
+        "code": "ENG",
+        "cls": "ENG: ENGINE",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "624201",
+        "acctDesc": "Main Engines"
+      },
+      {
+        "old": "402.6204.4909",
+        "oldDesc": "Outside Contractors incl Trvl",
+        "code": "MIS",
+        "cls": "MSC: MISCELLANEOUS",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "651901",
+        "acctDesc": "General Supplies"
+      },
+      {
+        "old": "402.6204.4930",
+        "oldDesc": "Common Engine Spares",
+        "code": "ENG",
+        "cls": "ENG: ENGINE",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "624201",
+        "acctDesc": "Main Engines"
+      },
+      {
+        "old": "459.6402",
+        "oldDesc": "Fuel & Lubricants",
+        "code": "ENL",
+        "cls": "ENG: LUBES-CHEMICALS",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "651702",
+        "acctDesc": "Chemical Supplies - Baseline"
+      },
+      {
+        "old": "x",
+        "oldDesc": "x",
+        "code": "EBE",
+        "cls": "EBE: BEARINGS",
+        "org": "3030",
+        "orgName": "Engine",
+        "acct": "622603",
+        "acctDesc": "Main Shafts and Bearings"
+      },
+      {
+        "old": "402.6204.4118",
+        "oldDesc": "PAX Freight/Service Elev.",
+        "code": "ELC",
+        "cls": "ELC: ELECTRICAL",
+        "org": "3031",
+        "orgName": "Electrical",
+        "acct": "625105",
+        "acctDesc": "Electrical"
+      },
+      {
+        "old": "402.6204.4400",
+        "oldDesc": "Comm. & Navig. Equipment",
+        "code": "ENT",
+        "cls": "ENG: TECHNOLOGY",
+        "org": "3031",
+        "orgName": "Electrical",
+        "acct": "625105",
+        "acctDesc": "Electrical"
+      },
+      {
+        "old": "402.6204.4455",
+        "oldDesc": "Closed circuit TV surveillance",
+        "code": "ELC",
+        "cls": "ELC: ELECTRICAL",
+        "org": "3031",
+        "orgName": "Electrical",
+        "acct": "625105",
+        "acctDesc": "Electrical"
+      },
+      {
+        "old": "402.6204.4530",
+        "oldDesc": "Electrical Propulsion Motors",
+        "code": "ELC",
+        "cls": "ELC: ELECTRICAL",
+        "org": "3031",
+        "orgName": "Electrical",
+        "acct": "625105",
+        "acctDesc": "Electrical"
+      },
+      {
+        "old": "402.6204.4800",
+        "oldDesc": "Generators w/Cntrls& Armatures",
+        "code": "ELC",
+        "cls": "ELC: ELECTRICAL",
+        "org": "3031",
+        "orgName": "Electrical",
+        "acct": "625105",
+        "acctDesc": "Electrical"
+      },
+      {
+        "old": "402.6204.4820",
+        "oldDesc": "Electric. Distrib.& Backup Sys",
+        "code": "ELC",
+        "cls": "ELC: ELECTRICAL",
+        "org": "3031",
+        "orgName": "Electrical",
+        "acct": "625105",
+        "acctDesc": "Electrical"
+      },
+      {
+        "old": "402.6204.4855",
+        "oldDesc": "Automtn Systems&Tank Soundings",
+        "code": "ELC",
+        "cls": "ELC: ELECTRICAL",
+        "org": "3031",
+        "orgName": "Electrical",
+        "acct": "625105",
+        "acctDesc": "Electrical"
+      },
+      {
+        "old": "402.6204.4890",
+        "oldDesc": "Common electric spares",
+        "code": "ELC",
+        "cls": "ELC: ELECTRICAL",
+        "org": "3031",
+        "orgName": "Electrical",
+        "acct": "625105",
+        "acctDesc": "Electrical"
+      },
+      {
+        "old": "402.6203.3940",
+        "oldDesc": "Cooling Agents & Materials",
+        "code": "ENH",
+        "cls": "ENG: HVAC-REFRIGERATION",
+        "org": "3032",
+        "orgName": "HVAC",
+        "acct": "622301",
+        "acctDesc": "Air Conditioning Plant, Maint. And Service"
+      },
+      {
+        "old": "402.6204.4153",
+        "oldDesc": "Refrgs, Walkin boxes& Ice Mach",
+        "code": "EGA",
+        "cls": "ENG: GALLEY",
+        "org": "3032",
+        "orgName": "HVAC",
+        "acct": "631201",
+        "acctDesc": "Galley Equipment"
+      },
+      {
+        "old": "402.6204.4354",
+        "oldDesc": "Air Hndlng Ducts, Fans & Fltrs",
+        "code": "ENH",
+        "cls": "ENG: HVAC-REFRIGERATION",
+        "org": "3032",
+        "orgName": "HVAC",
+        "acct": "622301",
+        "acctDesc": "Air Conditioning Plant, Maint. And Service"
+      },
+      {
+        "old": "402.6204.4935",
+        "oldDesc": "Common Refrg. Spares",
+        "code": "EGA",
+        "cls": "ENG: GALLEY",
+        "org": "3032",
+        "orgName": "HVAC",
+        "acct": "631201",
+        "acctDesc": "Galley Equipment"
+      },
+      {
+        "old": "402.6209.9990",
+        "oldDesc": "MISCELLANEOUS",
+        "code": "FRF",
+        "cls": "FAC: REFURB",
+        "org": "3033",
+        "orgName": "Hotel Refurbishment",
+        "acct": "625113",
+        "acctDesc": "Hotel Refurbishment"
+      },
+      {
+        "old": "406.6204.4112",
+        "oldDesc": "Refurbishment Misc.",
+        "code": "FRF",
+        "cls": "FAC: REFURB",
+        "org": "3033",
+        "orgName": "Hotel Refurbishment",
+        "acct": "625113",
+        "acctDesc": "Hotel Refurbishment"
+      },
+      {
+        "old": "406.6204.4107",
+        "oldDesc": "Flooring",
+        "code": "FRF",
+        "cls": "FAC: REFURB",
+        "org": "3033",
+        "orgName": "Hotel Refurbishment",
+        "acct": "625113",
+        "acctDesc": "Hotel Refurbishment"
+      },
+      {
+        "old": "406.6204.4109",
+        "oldDesc": "Drapery",
+        "code": "FRF",
+        "cls": "FAC: REFURB",
+        "org": "3033",
+        "orgName": "Hotel Refurbishment",
+        "acct": "625113",
+        "acctDesc": "Hotel Refurbishment"
+      },
+      {
+        "old": "406.6204.4110",
+        "oldDesc": "Furniture & Fixtures",
+        "code": "FRF",
+        "cls": "FAC: REFURB",
+        "org": "3033",
+        "orgName": "Hotel Refurbishment",
+        "acct": "625113",
+        "acctDesc": "Hotel Refurbishment"
+      },
+      {
+        "old": "406.6204.4108",
+        "oldDesc": "Upholstery",
+        "code": "FRF",
+        "cls": "FAC: REFURB",
+        "org": "3033",
+        "orgName": "Hotel Refurbishment",
+        "acct": "625113",
+        "acctDesc": "Hotel Refurbishment"
+      },
+      {
+        "old": "484.7452.1007",
+        "oldDesc": "Bedspreads",
+        "code": "FRF",
+        "cls": "FAC: REFURB",
+        "org": "3033",
+        "orgName": "Hotel Refurbishment",
+        "acct": "625113",
+        "acctDesc": "Hotel Refurbishment"
+      },
+      {
+        "old": "406.6204.4111",
+        "oldDesc": "Bathrooms",
+        "code": "FRF",
+        "cls": "FAC: REFURB",
+        "org": "3033",
+        "orgName": "Hotel Refurbishment",
+        "acct": "625113",
+        "acctDesc": "Hotel Refurbishment"
+      },
+      {
+        "old": "484.7454.1007",
+        "oldDesc": "Bedspreads",
+        "code": "FRF",
+        "cls": "FAC: REFURB",
+        "org": "3033",
+        "orgName": "Hotel Refurbishment",
+        "acct": "625113",
+        "acctDesc": "Hotel Refurbishment"
+      },
+      {
+        "old": "x",
+        "oldDesc": "x",
+        "code": "RFB",
+        "cls": "RFB: REFURB",
+        "org": "3033",
+        "orgName": "Hotel Refurbishment",
+        "acct": "625113",
+        "acctDesc": "Hotel Refurbishment"
+      },
+      {
+        "old": "475.6168.1000",
+        "oldDesc": "COS - Arcade",
+        "code": "CAS",
+        "cls": "CAS: CASINO",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "652403",
+        "acctDesc": "Casino Signage Replacement"
+      },
+      {
+        "old": "475.7203",
+        "oldDesc": "General Supplies",
+        "code": "CAS",
+        "cls": "CAS: CASINO",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "652403",
+        "acctDesc": "Casino Signage Replacement"
+      },
+      {
+        "old": "475.7215",
+        "oldDesc": "Slot Parts",
+        "code": "CAS",
+        "cls": "CAS: CASINO",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "652403",
+        "acctDesc": "Casino Signage Replacement"
+      },
+      {
+        "old": "475.7216",
+        "oldDesc": "Arcade parts",
+        "code": "CAS",
+        "cls": "CAS: CASINO",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "652403",
+        "acctDesc": "Casino Signage Replacement"
+      },
+      {
+        "old": "475.7301",
+        "oldDesc": "Onbrd Equipment Replacement",
+        "code": "CAS",
+        "cls": "CAS: CASINO",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "652403",
+        "acctDesc": "Casino Signage Replacement"
+      },
+      {
+        "old": "475.7308",
+        "oldDesc": "Gym Equip - Repairs & Replc.",
+        "code": "CGY",
+        "cls": "CAS: GYM",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "631602",
+        "acctDesc": "Gym Equipment - Maint. and Service"
+      },
+      {
+        "old": "475.7309",
+        "oldDesc": "Arcade replacement",
+        "code": "CAS",
+        "cls": "CAS: CASINO",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "652403",
+        "acctDesc": "Casino Signage Replacement"
+      },
+      {
+        "old": "475.7311",
+        "oldDesc": "Slots Equip. Repl.",
+        "code": "CAS",
+        "cls": "CAS: CASINO",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "652403",
+        "acctDesc": "Casino Signage Replacement"
+      },
+      {
+        "old": "475.7313",
+        "oldDesc": "Cashiers Equip. Repl.",
+        "code": "CAS",
+        "cls": "CAS: CASINO",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "652403",
+        "acctDesc": "Casino Signage Replacement"
+      },
+      {
+        "old": "475.7317",
+        "oldDesc": "Casino Signage Replacement",
+        "code": "CAS",
+        "cls": "CAS: CASINO",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "652403",
+        "acctDesc": "Casino Signage Replacement"
+      },
+      {
+        "old": "475.7319",
+        "oldDesc": "Tools/Hardware/Misc. Repl.",
+        "code": "CAS",
+        "cls": "CAS: CASINO",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "652403",
+        "acctDesc": "Casino Signage Replacement"
+      },
+      {
+        "old": "475.7451",
+        "oldDesc": "Repairs & Maintenance",
+        "code": "CAS",
+        "cls": "CAS: CASINO",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "652403",
+        "acctDesc": "Casino Signage Replacement"
+      },
+      {
+        "old": "475.7734",
+        "oldDesc": "Promotional Tokens/Items",
+        "code": "CAS",
+        "cls": "CAS: CASINO",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "652403",
+        "acctDesc": "Casino Signage Replacement"
+      },
+      {
+        "old": "475.7739",
+        "oldDesc": "Slot - Game Conversions",
+        "code": "CAS",
+        "cls": "CAS: CASINO",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "652403",
+        "acctDesc": "Casino Signage Replacement"
+      },
+      {
+        "old": "480.7203",
+        "oldDesc": "General Supplies",
+        "code": "SLV",
+        "cls": "SLV: SOUND-LIGHT-VIDEO",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "662106",
+        "acctDesc": "R&M Project Sound and Light"
+      },
+      {
+        "old": "480.7246",
+        "oldDesc": "Games and Sport Supplies",
+        "code": "SLV",
+        "cls": "SLV: SOUND-LIGHT-VIDEO",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "662106",
+        "acctDesc": "R&M Project Sound and Light"
+      },
+      {
+        "old": "480.7257",
+        "oldDesc": "Kid's Teen's Prizes",
+        "code": "SLV",
+        "cls": "SLV: SOUND-LIGHT-VIDEO",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "662106",
+        "acctDesc": "R&M Project Sound and Light"
+      },
+      {
+        "old": "480.7301",
+        "oldDesc": "Onbrd Equipment Replacement",
+        "code": "SLV",
+        "cls": "SLV: SOUND-LIGHT-VIDEO",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "662106",
+        "acctDesc": "R&M Project Sound and Light"
+      },
+      {
+        "old": "480.7451.2006",
+        "oldDesc": "R&M Video and Broadcast",
+        "code": "SLV",
+        "cls": "SLV: SOUND-LIGHT-VIDEO",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "662106",
+        "acctDesc": "R&M Project Sound and Light"
+      },
+      {
+        "old": "480.7451.2008",
+        "oldDesc": "R&M Video Project",
+        "code": "SLV",
+        "cls": "SLV: SOUND-LIGHT-VIDEO",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "662106",
+        "acctDesc": "R&M Project Sound and Light"
+      },
+      {
+        "old": "483.7203",
+        "oldDesc": "General Supplies",
+        "code": "SLV",
+        "cls": "SLV: SOUND-LIGHT-VIDEO",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "662106",
+        "acctDesc": "R&M Project Sound and Light"
+      },
+      {
+        "old": "483.7301",
+        "oldDesc": "Onbrd Equipment Replacement",
+        "code": "SLV",
+        "cls": "SLV: SOUND-LIGHT-VIDEO",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "662106",
+        "acctDesc": "R&M Project Sound and Light"
+      },
+      {
+        "old": "483.7451",
+        "oldDesc": "Onbrd Equip Replacement",
+        "code": "SLV",
+        "cls": "SLV: SOUND-LIGHT-VIDEO",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "662106",
+        "acctDesc": "R&M Project Sound and Light"
+      },
+      {
+        "old": "483.7451.2003",
+        "oldDesc": "R&M Sound",
+        "code": "SLV",
+        "cls": "SLV: SOUND-LIGHT-VIDEO",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "662106",
+        "acctDesc": "R&M Project Sound and Light"
+      },
+      {
+        "old": "483.7451.2004",
+        "oldDesc": "R&M Moving/Conv Light",
+        "code": "SLV",
+        "cls": "SLV: SOUND-LIGHT-VIDEO",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "662106",
+        "acctDesc": "R&M Project Sound and Light"
+      },
+      {
+        "old": "483.7451.2005",
+        "oldDesc": "R&M Stage Rigging",
+        "code": "SLV",
+        "cls": "SLV: SOUND-LIGHT-VIDEO",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "662106",
+        "acctDesc": "R&M Project Sound and Light"
+      },
+      {
+        "old": "483.7451.2007",
+        "oldDesc": "R&M Sound and Light Project",
+        "code": "SLV",
+        "cls": "SLV: SOUND-LIGHT-VIDEO",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "662106",
+        "acctDesc": "R&M Project Sound and Light"
+      },
+      {
+        "old": "x",
+        "oldDesc": "x",
+        "code": "ELG",
+        "cls": "ELG: LIGHTING",
+        "org": "3110",
+        "orgName": "Hotel Operations",
+        "acct": "662106",
+        "acctDesc": "R&M Project Sound and Light"
+      },
+      {
+        "old": "470.7301",
+        "oldDesc": "Food Production: Onbrd Equip Replacement",
+        "code": "FAB",
+        "cls": "FAB: GALLEY",
+        "org": "3120",
+        "orgName": "Food & Beverage Operations",
+        "acct": "631201",
+        "acctDesc": "Galley Equipment"
+      },
+      {
+        "old": "471.7301",
+        "oldDesc": "Culinary: Onbrd Equip Replacement",
+        "code": "FAB",
+        "cls": "FAB: GALLEY",
+        "org": "3120",
+        "orgName": "Food & Beverage Operations",
+        "acct": "631201",
+        "acctDesc": "Galley Equipment"
+      },
+      {
+        "old": "472.7301",
+        "oldDesc": "Beverage: Onbrd Equip Replacement",
+        "code": "FAB",
+        "cls": "FAB: GALLEY",
+        "org": "3120",
+        "orgName": "Food & Beverage Operations",
+        "acct": "631201",
+        "acctDesc": "Galley Equipment"
+      },
+      {
+        "old": "472.7451",
+        "oldDesc": "Repairs & Maintenance",
+        "code": "FAB",
+        "cls": "FAB: GALLEY",
+        "org": "3120",
+        "orgName": "Food & Beverage Operations",
+        "acct": "631201",
+        "acctDesc": "Galley Equipment"
+      },
+      {
+        "old": "x",
+        "oldDesc": "x",
+        "code": "GAL",
+        "cls": "GAL: GALLEY",
+        "org": "3120",
+        "orgName": "Food & Beverage Operations",
+        "acct": "631201",
+        "acctDesc": "Galley Equipment"
+      },
+      {
+        "old": "451.7250",
+        "oldDesc": "Hospital Supplies & Medicine",
+        "code": "MED",
+        "cls": "MED: MEDICAL",
+        "org": "3320",
+        "orgName": "Medical & Public Health",
+        "acct": "651908",
+        "acctDesc": "Hospital & Medical Supplies"
+      },
+      {
+        "old": "451.7301",
+        "oldDesc": "New Medical Equipment",
+        "code": "MED",
+        "cls": "MED: MEDICAL",
+        "org": "3320",
+        "orgName": "Medical & Public Health",
+        "acct": "651908",
+        "acctDesc": "Hospital & Medical Supplies"
+      },
+      {
+        "old": "451.7451",
+        "oldDesc": "Repairs & Maintenance",
+        "code": "MED",
+        "cls": "MED: MEDICAL",
+        "org": "3320",
+        "orgName": "Medical & Public Health",
+        "acct": "651908",
+        "acctDesc": "Hospital & Medical Supplies"
+      },
+      {
+        "old": "600.6402",
+        "oldDesc": "Fuel & Lubricants",
+        "code": "ENL",
+        "cls": "ENG: LUBES-CHEMICALS",
+        "org": "3517",
+        "orgName": "Island Operations",
+        "acct": "671108",
+        "acctDesc": "Private Dest - Maintenance"
+      },
+      {
+        "old": "600.6408",
+        "oldDesc": "Landscape Maint. & Supplies",
+        "code": "FRF",
+        "cls": "FAC: REFURB",
+        "org": "3517",
+        "orgName": "Island Operations",
+        "acct": "671108",
+        "acctDesc": "Private Dest - Maintenance"
+      },
+      {
+        "old": "600.6409",
+        "oldDesc": "Equipment R&M",
+        "code": "ENG",
+        "cls": "ENG: ENGINE",
+        "org": "3517",
+        "orgName": "Island Operations",
+        "acct": "671108",
+        "acctDesc": "Private Dest - Maintenance"
+      },
+      {
+        "old": "600.6413",
+        "oldDesc": "General Maintenance",
+        "code": "FFC",
+        "cls": "FAC: FACILITIES",
+        "org": "3517",
+        "orgName": "Island Operations",
+        "acct": "671108",
+        "acctDesc": "Private Dest - Maintenance"
+      },
+      {
+        "old": "600.6417",
+        "oldDesc": "Truck Maintenance",
+        "code": "VEH",
+        "cls": "VEH: VEHICLES",
+        "org": "3517",
+        "orgName": "Island Operations",
+        "acct": "671108",
+        "acctDesc": "Private Dest - Maintenance"
+      },
+      {
+        "old": "600.7250",
+        "oldDesc": "Hospital Supplies & Medicine",
+        "code": "MED",
+        "cls": "MED: MEDICAL",
+        "org": "3517",
+        "orgName": "Island Operations",
+        "acct": "671108",
+        "acctDesc": "Private Dest - Maintenance"
+      },
+      {
+        "old": "459.7347.1002",
+        "oldDesc": "Safety and Res.",
+        "code": "FFC",
+        "cls": "FAC: FACILITIES",
+        "org": "3517",
+        "orgName": "Island Operations",
+        "acct": "671108",
+        "acctDesc": "Private Dest - Maintenance"
+      },
+      {
+        "old": "459.7347.1010",
+        "oldDesc": "Cabanas",
+        "code": "FFC",
+        "cls": "FAC: FACILITIES",
+        "org": "3517",
+        "orgName": "Island Operations",
+        "acct": "671108",
+        "acctDesc": "Private Dest - Maintenance"
+      },
+      {
+        "old": "459.7347.1011",
+        "oldDesc": "Aqua Park",
+        "code": "FFC",
+        "cls": "FAC: FACILITIES",
+        "org": "3517",
+        "orgName": "Island Operations",
+        "acct": "671108",
+        "acctDesc": "Private Dest - Maintenance"
+      },
+      {
+        "old": "459.7451.1001",
+        "oldDesc": "R&M-Waverunners",
+        "code": "VEH",
+        "cls": "VEH: VEHICLES",
+        "org": "3517",
+        "orgName": "Island Operations",
+        "acct": "671108",
+        "acctDesc": "Private Dest - Maintenance"
+      },
+      {
+        "old": "459.7451.1002",
+        "oldDesc": "R&M-Parasailing (MEP)",
+        "code": "FFC",
+        "cls": "FAC: FACILITIES",
+        "org": "3517",
+        "orgName": "Island Operations",
+        "acct": "671108",
+        "acctDesc": "Private Dest - Maintenance"
+      }
+    ]
+  }
+}

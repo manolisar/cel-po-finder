@@ -1,0 +1,1171 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  BarChart3,
+  ChevronDown,
+  ChevronRight,
+  Download,
+  FolderKanban,
+  Globe,
+  List,
+  Rows3,
+  Search,
+  Table2,
+} from 'lucide-react';
+import { usePoStore } from '../store/usePoStore';
+import { filterAndSortPos, scopeRows } from '../engines/searchFilter';
+import { computeOrgDashboard, computeSpendLedger, type LedgerMode } from '../engines/spendLedger';
+import { computeCapexByProject } from '../engines/capexEngine';
+import { exportCapexToExcel, exportSpendLedgerToExcel } from '../engines/excelExport';
+import { AccountPicker, type AccountOption } from '../components/AccountPicker';
+import { PoTable } from '../components/PoTable';
+import {
+  accountDescription,
+  formatShortUsd,
+  formatStatus,
+  formatUsd,
+  monthLabel,
+  naturalOfAccount,
+  shipName,
+} from '../parsers/helpers';
+import type { OrderAreaKey, PoSubFilter, WorkspaceSubTab } from '../types/po';
+
+interface OrgWorkspaceViewProps {
+  area: OrderAreaKey;
+  onVisibleKeysChange: (keys: string[]) => void;
+  onFilteredPosChange: (keys: string[]) => void;
+}
+
+const SUB_FILTERS: Array<{ key: PoSubFilter; label: string }> = [
+  { key: 'main', label: 'All active' },
+  { key: 'late', label: 'Past due' },
+  { key: 'services', label: 'Services' },
+  { key: 'amoscheck', label: 'AMOS vs Oracle' },
+  { key: 'amosmissing', label: 'AMOS not in Oracle' },
+  { key: 'void', label: 'Cancelled' },
+];
+
+export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
+  area,
+  onVisibleKeysChange,
+  onFilteredPosChange,
+}) => {
+  const {
+    rows,
+    selectedShips,
+    dateRange,
+    workspaceTab,
+    setWorkspaceTab,
+    subFilter,
+    setSubFilter,
+    query,
+    setQuery,
+    globalSearch,
+    setGlobalSearch,
+    searchScope,
+    setSearchScope,
+    selectedAccounts,
+    setSelectedAccounts,
+    selectedStatuses,
+    setSelectedStatuses,
+    owner,
+    setOwner,
+    amosStatus,
+    setAmosStatus,
+    lateOnly,
+    setLateOnly,
+    drill,
+    sort,
+    density,
+    setDensity,
+    structure,
+    openInspector,
+    drillToPos,
+  } = usePoStore();
+
+  const searchRef = useRef<HTMLInputElement>(null);
+  const [ledgerMode, setLedgerMode] = useState<LedgerMode>('months');
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
+  const [statusMenuOpen, setStatusMenuOpen] = useState(false);
+  const statusMenuRef = useRef<HTMLDivElement>(null);
+
+  // Keyboard "/" focuses search from anywhere
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      e.preventDefault();
+      if (workspaceTab !== 'orders') setWorkspaceTab('orders');
+      setTimeout(() => searchRef.current?.focus(), 0);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [workspaceTab, setWorkspaceTab]);
+
+  useEffect(() => {
+    if (!statusMenuOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (statusMenuRef.current && !statusMenuRef.current.contains(e.target as Node)) {
+        setStatusMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [statusMenuOpen]);
+
+  // Filtered POs
+  const filteredResult = useMemo(
+    () =>
+      filterAndSortPos(rows, {
+        area,
+        subFilter,
+        ships: selectedShips,
+        range: dateRange,
+        query,
+        globalSearch,
+        searchScope,
+        selectedAccounts,
+        selectedStatuses,
+        owner,
+        amosStatus,
+        lateOnly,
+        drill,
+        sort,
+      }),
+    [
+      rows,
+      area,
+      subFilter,
+      selectedShips,
+      dateRange,
+      query,
+      globalSearch,
+      searchScope,
+      selectedAccounts,
+      selectedStatuses,
+      owner,
+      amosStatus,
+      lateOnly,
+      drill,
+      sort,
+    ]
+  );
+
+  useEffect(() => {
+    const keys = filteredResult.items.map((x) => x.po.key);
+    onVisibleKeysChange(keys);
+    onFilteredPosChange(keys);
+  }, [filteredResult.items, onVisibleKeysChange, onFilteredPosChange]);
+
+  // Filter dropdown options derived from scoped area rows
+  const filterOptions = useMemo(() => {
+    const scoped = scopeRows(rows, selectedShips, dateRange);
+    const inArea = scoped.filter((r) => !r.amosOnly && (r.area[area]?.codes.length || 0) > 0);
+    const acctCounts = new Map<string, number>();
+    const statuses = new Set<string>();
+    const owners = new Set<string>();
+    const amosStatuses = new Set<string>();
+
+    for (const r of inArea) {
+      statuses.add(r.status);
+      if (r.owner) owners.add(r.owner);
+      if (r.amosStatus) amosStatuses.add(r.amosStatus);
+      const nats = new Set((r.area[area]?.codes || []).map(naturalOfAccount).filter(Boolean));
+      for (const n of nats) acctCounts.set(n, (acctCounts.get(n) || 0) + 1);
+    }
+
+    const accounts: AccountOption[] = [...acctCounts.entries()]
+      .sort(([a], [b]) => (a < b ? -1 : 1))
+      .map(([code, count]) => ({
+        code,
+        desc: accountDescription(code, structure),
+        count,
+      }));
+
+    return {
+      accounts,
+      statuses: [...statuses].sort(),
+      owners: [...owners].sort(),
+      amosStatuses: [...amosStatuses].sort(),
+      subCounts: {
+        main: inArea.filter((r) => !r.isVoid).length,
+        late: inArea.filter((r) => Boolean(r.late[area])).length,
+        services: inArea.filter((r) => r.service.length > 0 && !r.isVoid).length,
+        amoscheck: inArea.filter((r) => r.amosDiff.length > 0).length,
+        amosmissing: scoped.filter((r) => r.amosOnly).length,
+        void: inArea.filter((r) => (r.area[area]?.void || 0) !== 0).length,
+      },
+    };
+  }, [rows, selectedShips, dateRange, area, structure]);
+
+  const dashboard = useMemo(
+    () =>
+      workspaceTab === 'dashboard'
+        ? computeOrgDashboard(rows, area, selectedShips, dateRange, structure)
+        : null,
+    [workspaceTab, rows, area, selectedShips, dateRange, structure]
+  );
+
+  const ledger = useMemo(
+    () =>
+      workspaceTab === 'ledger'
+        ? computeSpendLedger(rows, area, selectedShips, dateRange, structure, ledgerMode)
+        : null,
+    [workspaceTab, rows, area, selectedShips, dateRange, structure, ledgerMode]
+  );
+
+  const capex = useMemo(
+    () =>
+      workspaceTab === 'capex' && area === 'capital'
+        ? computeCapexByProject(rows, selectedShips, dateRange)
+        : null,
+    [workspaceTab, area, rows, selectedShips, dateRange]
+  );
+
+  const areaTitle = useMemo(() => {
+    if (area === 'capital') return 'CapEx — Capital & Projects';
+    if (area === 'others') return 'Other Orgs';
+    const code = area.slice(1);
+    const name = structure.orgs[code]?.name || '';
+    return `${code}${name ? ` · ${name}` : ''}`;
+  }, [area, structure]);
+
+  const tabs: Array<{ key: WorkspaceSubTab; label: string; icon: React.ComponentType<{ className?: string }> }> =
+    area === 'capital'
+      ? [
+          { key: 'orders', label: 'Purchase orders', icon: List },
+          { key: 'dashboard', label: 'Dashboard & drivers', icon: BarChart3 },
+          { key: 'capex', label: 'CapEx by project', icon: FolderKanban },
+        ]
+      : [
+          { key: 'orders', label: 'Purchase orders', icon: List },
+          { key: 'dashboard', label: 'Dashboard & drivers', icon: BarChart3 },
+          { key: 'ledger', label: 'Spend by account & month', icon: Table2 },
+        ];
+
+  const totalShownUsd = useMemo(
+    () => filteredResult.items.reduce((s, x) => s + x.amount, 0),
+    [filteredResult.items]
+  );
+
+  return (
+    <div className="space-y-3">
+      {/* Workspace Header + Segmented Sub-Tab Switcher */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-[18px] font-bold tracking-tight" style={{ color: 'var(--ink)' }}>
+            {areaTitle}
+          </h2>
+          {filteredResult.crossOrgActive && workspaceTab === 'orders' && (
+            <p className="text-[12px] font-medium" style={{ color: 'var(--accent)' }}>
+              Showing matches across all orgs & disciplines — org badges mark each order&apos;s home view
+            </p>
+          )}
+        </div>
+
+        <div
+          className="no-print inline-flex rounded-xl p-1"
+          style={{ background: 'var(--surface-2)' }}
+        >
+          {tabs.map((t) => {
+            const Icon = t.icon;
+            const active = workspaceTab === t.key;
+            return (
+              <button
+                key={t.key}
+                type="button"
+                onClick={() => setWorkspaceTab(t.key)}
+                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12.5px] font-semibold transition-all"
+                style={{
+                  background: active ? 'var(--surface)' : 'transparent',
+                  color: active ? 'var(--ink)' : 'var(--ink-3)',
+                  boxShadow: active ? '0 1px 2px rgba(0,0,0,0.07)' : 'none',
+                }}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {t.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ==================== TAB 1: PURCHASE ORDERS ==================== */}
+      {workspaceTab === 'orders' && (
+        <div className="space-y-2.5">
+          {/* Sub-filter pills + density toggle */}
+          <div className="no-print flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {SUB_FILTERS.map((sf) => {
+                const active = subFilter === sf.key;
+                const count = filterOptions.subCounts[sf.key];
+                return (
+                  <button
+                    key={sf.key}
+                    type="button"
+                    onClick={() => setSubFilter(sf.key)}
+                    className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-semibold transition-colors"
+                    style={{
+                      background: active ? 'var(--navy)' : 'var(--surface)',
+                      borderColor: active ? 'var(--navy)' : 'var(--border)',
+                      color: active ? '#FFFFFF' : 'var(--ink-2)',
+                    }}
+                  >
+                    <span>{sf.label}</span>
+                    <span
+                      className="font-mono-code text-[11px] tabular-nums opacity-80"
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="font-mono-code text-[12px] font-semibold tabular-nums" style={{ color: 'var(--ink-2)' }}>
+                {filteredResult.items.length.toLocaleString()} orders · {formatUsd(totalShownUsd)}
+              </span>
+              <div
+                className="inline-flex rounded-lg p-0.5"
+                style={{ background: 'var(--surface-2)' }}
+                title="Row density"
+              >
+                <button
+                  type="button"
+                  onClick={() => setDensity('comfortable')}
+                  className="rounded-md px-2 py-1 text-[11.5px] font-semibold"
+                  style={{
+                    background: density === 'comfortable' ? 'var(--surface)' : 'transparent',
+                    color: density === 'comfortable' ? 'var(--ink)' : 'var(--ink-3)',
+                  }}
+                >
+                  Comfortable
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDensity('compact')}
+                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-semibold"
+                  style={{
+                    background: density === 'compact' ? 'var(--surface)' : 'transparent',
+                    color: density === 'compact' ? 'var(--ink)' : 'var(--ink-3)',
+                  }}
+                >
+                  <Rows3 className="h-3 w-3" />
+                  Compact
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Uniform 36px Toolbar */}
+          <div
+            className="no-print flex flex-wrap items-center gap-2 rounded-xl border p-2.5"
+            style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+          >
+            {/* Global Search Box */}
+            <div
+              className="flex h-9 min-w-[240px] flex-1 items-center gap-2 rounded-lg border px-2.5"
+              style={{ background: 'var(--canvas)', borderColor: 'var(--border)' }}
+            >
+              <Search className="h-4 w-4 shrink-0" style={{ color: 'var(--ink-3)' }} />
+              <input
+                ref={searchRef}
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={
+                  globalSearch
+                    ? 'Search all orgs: PO #, AMOS #, title, supplier, part #… (/)'
+                    : 'Search this org: PO #, AMOS #, title, supplier, part #… (/)'
+                }
+                className="w-full bg-transparent text-[13px] outline-none"
+                style={{ color: 'var(--ink)' }}
+              />
+              {/* All orgs / This org toggle pill */}
+              <div
+                className="inline-flex shrink-0 rounded-md p-0.5 text-[11px] font-semibold"
+                style={{ background: 'var(--surface-2)' }}
+              >
+                <button
+                  type="button"
+                  onClick={() => setGlobalSearch(true)}
+                  className="inline-flex items-center gap-1 rounded px-2 py-0.5"
+                  style={{
+                    background: globalSearch ? 'var(--accent)' : 'transparent',
+                    color: globalSearch ? '#fff' : 'var(--ink-3)',
+                  }}
+                  title="Search across all orgs & disciplines"
+                >
+                  <Globe className="h-3 w-3" />
+                  All orgs
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGlobalSearch(false)}
+                  className="rounded px-2 py-0.5"
+                  style={{
+                    background: !globalSearch ? 'var(--surface)' : 'transparent',
+                    color: !globalSearch ? 'var(--ink)' : 'var(--ink-3)',
+                  }}
+                >
+                  This org
+                </button>
+              </div>
+            </div>
+
+            {/* Search In */}
+            <select
+              aria-label="Search scope"
+              value={searchScope}
+              onChange={(e) => setSearchScope(e.target.value as 'all' | 'items')}
+              className="h-9 rounded-lg border px-2.5 text-[12.5px] font-medium outline-none"
+              style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--ink)' }}
+            >
+              <option value="all">PO + lines</option>
+              <option value="items">Line items only</option>
+            </select>
+
+            {/* Excel-style Multi-select Account Picker */}
+            <AccountPicker
+              options={filterOptions.accounts}
+              selected={selectedAccounts}
+              onChange={setSelectedAccounts}
+            />
+
+            {/* Multi-select Oracle Status */}
+            <div className="relative" ref={statusMenuRef}>
+              <button
+                type="button"
+                onClick={() => setStatusMenuOpen((v) => !v)}
+                className="flex h-9 min-w-[132px] items-center justify-between gap-2 rounded-lg border px-2.5 text-[12.5px] font-medium"
+                style={{
+                  background: selectedStatuses.length ? 'var(--accent-soft)' : 'var(--surface)',
+                  borderColor: selectedStatuses.length ? 'var(--accent-border)' : 'var(--border)',
+                  color: selectedStatuses.length ? 'var(--accent)' : 'var(--ink)',
+                }}
+              >
+                <span className="truncate">
+                  {selectedStatuses.length === 0
+                    ? 'All statuses'
+                    : selectedStatuses.length === 1
+                    ? formatStatus(selectedStatuses[0])
+                    : `${selectedStatuses.length} statuses`}
+                </span>
+                <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-70" />
+              </button>
+              {statusMenuOpen && (
+                <div className="studio-popover absolute left-0 z-40 mt-1.5 w-60 rounded-xl p-2">
+                  <div className="mb-1 flex justify-between px-1.5 text-[11.5px]">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedStatuses([])}
+                      className="font-semibold hover:underline"
+                      style={{ color: 'var(--accent)' }}
+                    >
+                      All statuses
+                    </button>
+                  </div>
+                  <div className="max-h-56 space-y-0.5 overflow-y-auto">
+                    {filterOptions.statuses.map((st) => {
+                      const active = selectedStatuses.includes(st);
+                      return (
+                        <label
+                          key={st}
+                          className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-[12px] hover:bg-black/5 dark:hover:bg-white/5"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={active}
+                            onChange={() => {
+                              const next = active
+                                ? selectedStatuses.filter((x) => x !== st)
+                                : [...selectedStatuses, st];
+                              setSelectedStatuses(next);
+                            }}
+                          />
+                          <span style={{ color: 'var(--ink)' }}>{formatStatus(st)}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Order Owner */}
+            <select
+              aria-label="Order owner"
+              value={owner}
+              onChange={(e) => setOwner(e.target.value)}
+              className="h-9 max-w-[170px] rounded-lg border px-2.5 text-[12.5px] font-medium outline-none"
+              style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--ink)' }}
+            >
+              <option value="">All owners</option>
+              {filterOptions.owners.map((o) => (
+                <option key={o} value={o}>
+                  {o}
+                </option>
+              ))}
+            </select>
+
+            {/* AMOS Status */}
+            {filterOptions.amosStatuses.length > 0 && (
+              <select
+                aria-label="AMOS status"
+                value={amosStatus}
+                onChange={(e) => setAmosStatus(e.target.value)}
+                className="h-9 max-w-[160px] rounded-lg border px-2.5 text-[12.5px] font-medium outline-none"
+                style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--ink)' }}
+              >
+                <option value="">All AMOS status</option>
+                <option value="__none">No AMOS match</option>
+                {filterOptions.amosStatuses.map((st) => (
+                  <option key={st} value={st}>
+                    {st}
+                  </option>
+                ))}
+              </select>
+            )}
+
+            {/* Past Due Toggle */}
+            <button
+              type="button"
+              onClick={() => setLateOnly(!lateOnly)}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-[12.5px] font-semibold transition-colors"
+              style={{
+                background: lateOnly ? 'var(--st-amber-bg)' : 'var(--surface)',
+                borderColor: lateOnly ? 'var(--st-amber-bd)' : 'var(--border)',
+                color: lateOnly ? 'var(--st-amber-fg)' : 'var(--ink-2)',
+              }}
+            >
+              <AlertTriangle className="h-3.5 w-3.5" />
+              Past due
+            </button>
+          </div>
+
+          <PoTable
+            items={filteredResult.items}
+            crossOrgActive={filteredResult.crossOrgActive}
+          />
+        </div>
+      )}
+
+      {/* ==================== TAB 2: DASHBOARD & DRIVERS ==================== */}
+      {workspaceTab === 'dashboard' && dashboard && (
+        <div className="space-y-4">
+          {/* KPI Row */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <KpiCard
+              label="Total Active Spend"
+              value={formatShortUsd(dashboard.totalLiveUsd)}
+              sub={`${dashboard.livePoCount} POs · avg ${formatShortUsd(dashboard.avgPoUsd)}`}
+              onClick={() => setWorkspaceTab('orders')}
+            />
+            <KpiCard
+              label="Open / Approved"
+              value={formatShortUsd(dashboard.openUsd)}
+              sub={`${dashboard.openPoCount} orders`}
+              tone="blue"
+              onClick={() =>
+                drillToPos(area, { label: 'Open / Approved POs' })
+              }
+            />
+            <KpiCard
+              label="Closed / Received"
+              value={formatShortUsd(dashboard.closedUsd)}
+              sub={`${dashboard.closedPoCount} orders`}
+              tone="green"
+              onClick={() =>
+                drillToPos(area, { label: 'Closed / Received' })
+              }
+            />
+            <KpiCard
+              label="Open Requisitions"
+              value={formatShortUsd(dashboard.reqUsd)}
+              sub={`${dashboard.reqCount} reqs`}
+              tone="violet"
+              onClick={() =>
+                drillToPos(area, { label: 'Open Requisitions' })
+              }
+            />
+            <KpiCard
+              label="Past Due"
+              value={String(dashboard.pastDueCount)}
+              sub={formatShortUsd(dashboard.pastDueUsd)}
+              tone="amber"
+              onClick={() => {
+                setSubFilter('late');
+                setWorkspaceTab('orders');
+              }}
+            />
+            <KpiCard
+              label="Cancelled"
+              value={String(dashboard.cancelledCount)}
+              sub={formatShortUsd(dashboard.cancelledUsd)}
+              tone="red"
+              onClick={() => {
+                setSubFilter('void');
+                setWorkspaceTab('orders');
+              }}
+            />
+          </div>
+
+          {/* What Drives the Spend + Top 6 Largest POs */}
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div className="studio-panel rounded-2xl p-4">
+              <h3 className="text-[14px] font-bold" style={{ color: 'var(--ink)' }}>
+                What drives the spend
+              </h3>
+              <ul className="mt-2.5 space-y-1.5 text-[13px]" style={{ color: 'var(--ink-2)' }}>
+                {dashboard.narrative.map((line, i) => (
+                  <li key={i} className="flex gap-2">
+                    <span className="text-blue-500">•</span>
+                    <span>{line}</span>
+                  </li>
+                ))}
+                {!dashboard.narrative.length && (
+                  <li style={{ color: 'var(--ink-3)' }}>No active spend in this scope.</li>
+                )}
+              </ul>
+
+              {/* Monthly Spend Bars */}
+              {dashboard.byMonth.length > 0 && (
+                <div className="mt-5">
+                  <div className="mb-2 text-[11.5px] font-bold tracking-wider uppercase" style={{ color: 'var(--ink-3)' }}>
+                    Monthly PO Spend
+                  </div>
+                  <div className="flex h-36 items-end gap-1.5 overflow-x-auto pb-1">
+                    {(() => {
+                      const maxM = Math.max(...dashboard.byMonth.map((m) => m.usd), 1);
+                      return dashboard.byMonth.map((m) => {
+                        const pct = Math.max(4, Math.round((m.usd / maxM) * 100));
+                        return (
+                          <button
+                            key={m.month}
+                            type="button"
+                            onClick={() =>
+                              drillToPos(area, {
+                                label: `Month ${monthLabel(m.month)}`,
+                                month: m.month,
+                              })
+                            }
+                            className="group flex min-w-[44px] flex-1 flex-col items-center gap-1"
+                            title={`${monthLabel(m.month)}: ${formatUsd(m.usd)} (${m.pos} POs)`}
+                          >
+                            <span className="font-mono-code text-[10px] font-semibold opacity-0 transition-opacity group-hover:opacity-100" style={{ color: 'var(--ink-2)' }}>
+                              {formatShortUsd(m.usd)}
+                            </span>
+                            <div className="flex h-24 w-full items-end">
+                              <div
+                                className="w-full rounded-t-md transition-all group-hover:opacity-85"
+                                style={{
+                                  height: `${pct}%`,
+                                  background: 'var(--accent)',
+                                }}
+                              />
+                            </div>
+                            <span className="font-mono-code text-[10px]" style={{ color: 'var(--ink-3)' }}>
+                              {monthLabel(m.month)}
+                            </span>
+                          </button>
+                        );
+                      });
+                    })()}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Top 6 Largest POs */}
+            <div className="studio-panel rounded-2xl p-4">
+              <h3 className="text-[14px] font-bold" style={{ color: 'var(--ink)' }}>
+                Top 6 largest orders
+              </h3>
+              <div className="mt-2.5 divide-y" style={{ borderColor: 'var(--border)' }}>
+                {dashboard.top6Pos.map((r) => (
+                  <button
+                    key={r.key}
+                    type="button"
+                    onClick={() => openInspector(r.key)}
+                    className="flex w-full items-center justify-between gap-3 py-2 text-left transition-colors hover:opacity-80"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono-code text-[12px] font-bold" style={{ color: 'var(--accent)' }}>
+                          {r.po}
+                        </span>
+                        <span className="text-[12px]" style={{ color: 'var(--ink-3)' }}>
+                          {shipName(r.vessel)}
+                        </span>
+                      </div>
+                      <div className="truncate text-[12.5px] font-medium" style={{ color: 'var(--ink)' }}>
+                        {r.title}
+                      </div>
+                      <div className="truncate text-[11.5px]" style={{ color: 'var(--ink-3)' }}>
+                        {r.supplier}
+                      </div>
+                    </div>
+                    <span className="font-mono-code shrink-0 text-[13px] font-bold tabular-nums" style={{ color: 'var(--ink)' }}>
+                      {formatUsd(r.area[area]?.live || r.live)}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Driver Breakdowns Grid */}
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <RankedCard
+              title="Top Suppliers"
+              items={dashboard.topSuppliers}
+              onPick={(it) => drillToPos(area, { label: `Supplier: ${it.label}`, supplier: it.label })}
+            />
+            <RankedCard
+              title="Top Accounts"
+              items={dashboard.topAccounts}
+              onPick={(it) => drillToPos(area, { label: `Account ${it.key}`, account: it.key })}
+            />
+            <RankedCard
+              title="Requisitioners"
+              items={dashboard.topRequesters}
+              onPick={(it) => drillToPos(area, { label: `Requisitioner: ${it.label}`, requester: it.label })}
+            />
+            <RankedCard
+              title="Buyers"
+              items={dashboard.topBuyers}
+              onPick={(it) => drillToPos(area, { label: `Buyer: ${it.label}`, buyer: it.label })}
+            />
+            <RankedCard
+              title="Order Owners (AMOS code)"
+              items={dashboard.byOwner}
+              onPick={(it) => drillToPos(area, { label: `Owner: ${it.label}`, poKeys: it.poKeys })}
+            />
+            {dashboard.topProjects.length > 0 ? (
+              <RankedCard
+                title="Top Projects"
+                items={dashboard.topProjects}
+                onPick={(it) => drillToPos(area, { label: `Project ${it.label}`, project: it.label })}
+              />
+            ) : (
+              <RankedCard
+                title={dashboard.topApprovers.length ? 'Final Approvers' : 'Workflow Statuses'}
+                items={dashboard.topApprovers.length ? dashboard.topApprovers : dashboard.byStatus}
+                onPick={(it) => drillToPos(area, { label: it.label, poKeys: it.poKeys })}
+              />
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ==================== TAB 3: SPEND LEDGER ==================== */}
+      {workspaceTab === 'ledger' && ledger && (
+        <div className="space-y-3">
+          <div className="no-print flex flex-wrap items-center justify-between gap-2">
+            <div className="inline-flex rounded-lg p-0.5" style={{ background: 'var(--surface-2)' }}>
+              {([
+                ['months', 'Months'],
+                ['ships', 'Ships'],
+                ['compare', 'Compare ships (/mo)'],
+              ] as const).map(([m, label]) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setLedgerMode(m)}
+                  className="rounded-md px-3 py-1 text-[12px] font-semibold"
+                  style={{
+                    background: ledgerMode === m ? 'var(--surface)' : 'transparent',
+                    color: ledgerMode === m ? 'var(--ink)' : 'var(--ink-3)',
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => exportSpendLedgerToExcel(ledger, `CEL_Spend_Ledger_${area}.xlsx`)}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-[12px] font-semibold"
+              style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--ink)' }}
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export ledger
+            </button>
+          </div>
+
+          <div
+            className="overflow-x-auto rounded-xl border"
+            style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+          >
+            <table className="w-full border-collapse text-[12px]">
+              <thead>
+                <tr style={{ background: 'var(--surface-2)', borderBottom: '1px solid var(--border)' }}>
+                  <th className="sticky left-0 z-10 min-w-[260px] px-3 py-2 text-left font-bold" style={{ background: 'var(--surface-2)', color: 'var(--ink-2)' }}>
+                    Account / RCG Group
+                  </th>
+                  {ledger.columns.map((c) => (
+                    <th key={c.key} className="min-w-[84px] px-2.5 py-2 text-right font-mono-code font-bold" style={{ color: 'var(--ink-2)' }}>
+                      {c.label}
+                    </th>
+                  ))}
+                  <th className="sticky right-0 z-10 min-w-[100px] px-3 py-2 text-right font-mono-code font-bold" style={{ background: 'var(--surface-2)', color: 'var(--ink)' }}>
+                    Total
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {ledger.groups.map((g) => {
+                  const collapsed = Boolean(collapsedGroups[g.name]);
+                  return (
+                    <React.Fragment key={g.name}>
+                      <tr
+                        className="cursor-pointer font-bold"
+                        style={{ background: 'var(--canvas)', borderTop: '1px solid var(--border)' }}
+                        onClick={() =>
+                          setCollapsedGroups((prev) => ({ ...prev, [g.name]: !prev[g.name] }))
+                        }
+                      >
+                        <td className="sticky left-0 z-10 px-3 py-2" style={{ background: 'var(--canvas)', color: 'var(--ink)' }}>
+                          <span className="inline-flex items-center gap-1.5">
+                            {collapsed ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                            {g.name}
+                            <span className="text-[11px] font-normal" style={{ color: 'var(--ink-3)' }}>
+                              ({g.rows.length})
+                            </span>
+                          </span>
+                        </td>
+                        {ledger.columns.map((c) => {
+                          const cell = g.colTotals[c.key];
+                          return (
+                            <td key={c.key} className="px-2.5 py-2 text-right font-mono-code tabular-nums" style={{ color: 'var(--ink-2)' }}>
+                              {cell ? formatShortUsd(cell.usd) : '—'}
+                            </td>
+                          );
+                        })}
+                        <td className="sticky right-0 z-10 px-3 py-2 text-right font-mono-code tabular-nums" style={{ background: 'var(--canvas)', color: 'var(--ink)' }}>
+                          {formatUsd(g.totalUsd)}
+                        </td>
+                      </tr>
+
+                      {!collapsed &&
+                        g.rows.map((r) => (
+                          <tr
+                            key={r.nat}
+                            className="border-t transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.02]"
+                            style={{ borderColor: 'var(--border)' }}
+                          >
+                            <td
+                              className="sticky left-0 z-10 px-3 py-1.5"
+                              style={{ background: 'var(--surface)' }}
+                            >
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  drillToPos(area, {
+                                    label: `${r.nat} ${r.desc}`,
+                                    account: r.nat,
+                                    poKeys: r.totalPoKeys,
+                                  })
+                                }
+                                className="flex items-baseline gap-2 text-left hover:underline"
+                              >
+                                <span className="font-mono-code font-semibold" style={{ color: 'var(--accent)' }}>
+                                  {r.nat}
+                                </span>
+                                <span className="truncate" style={{ color: 'var(--ink-2)' }}>
+                                  {r.desc}
+                                </span>
+                              </button>
+                            </td>
+                            {ledger.columns.map((c) => {
+                              const cell = r.cells[c.key];
+                              const intensity =
+                                cell && ledger.maxCellUsd > 0
+                                  ? Math.min(0.28, (cell.usd / ledger.maxCellUsd) * 0.28 + 0.04)
+                                  : 0;
+                              return (
+                                <td
+                                  key={c.key}
+                                  className="px-2.5 py-1.5 text-right font-mono-code tabular-nums"
+                                  style={{
+                                    background: intensity
+                                      ? `rgba(13, 110, 253, ${intensity.toFixed(3)})`
+                                      : undefined,
+                                  }}
+                                >
+                                  {cell ? (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        drillToPos(area, {
+                                          label: `${r.nat} · ${c.label}`,
+                                          poKeys: cell.poKeys,
+                                        })
+                                      }
+                                      className="hover:underline"
+                                      style={{ color: 'var(--ink)' }}
+                                      title={`${formatUsd(cell.usd)} (${cell.pos} POs)`}
+                                    >
+                                      {formatShortUsd(cell.usd)}
+                                    </button>
+                                  ) : (
+                                    <span style={{ color: 'var(--ink-3)' }}>·</span>
+                                  )}
+                                </td>
+                              );
+                            })}
+                            <td
+                              className="sticky right-0 z-10 px-3 py-1.5 text-right font-mono-code font-semibold tabular-nums"
+                              style={{ background: 'var(--surface)', color: 'var(--ink)' }}
+                            >
+                              {formatUsd(r.totalUsd)}
+                            </td>
+                          </tr>
+                        ))}
+                    </React.Fragment>
+                  );
+                })}
+              </tbody>
+              <tfoot>
+                <tr className="border-t-2 font-bold" style={{ borderColor: 'var(--border-strong)', background: 'var(--surface-2)' }}>
+                  <td className="sticky left-0 z-10 px-3 py-2" style={{ background: 'var(--surface-2)', color: 'var(--ink)' }}>
+                    Grand Total ({ledger.grandTotalPos} POs)
+                  </td>
+                  {ledger.columns.map((c) => {
+                    const cell = ledger.grandColTotals[c.key];
+                    return (
+                      <td key={c.key} className="px-2.5 py-2 text-right font-mono-code tabular-nums" style={{ color: 'var(--ink)' }}>
+                        {cell ? formatShortUsd(cell.usd) : '—'}
+                      </td>
+                    );
+                  })}
+                  <td className="sticky right-0 z-10 px-3 py-2 text-right font-mono-code tabular-nums" style={{ background: 'var(--surface-2)', color: 'var(--ink)' }}>
+                    {formatUsd(ledger.grandTotalUsd)}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* ==================== TAB 4: CAPEX BY PROJECT ==================== */}
+      {workspaceTab === 'capex' && capex && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+            <KpiCard label="Total CapEx" value={formatShortUsd(capex.totalUsd)} sub={`${capex.totalPos} POs`} />
+            <KpiCard label="Hotel Tech (est.)" value={formatShortUsd(capex.htUsd)} sub="3033 TGSC / HT" tone="blue" />
+            <KpiCard label="Refurbishment (est.)" value={formatShortUsd(capex.rfUsd)} sub="3033 RFBC / REVT" tone="violet" />
+            <KpiCard label="Marine CapEx" value={formatShortUsd(capex.marineUsd)} sub="5 Marine orgs" tone="green" />
+            <KpiCard
+              label="Flags"
+              value={`${capex.carWithoutProject.length} / ${capex.capexWithAmos.length}`}
+              sub="CAR no proj · With AMOS #"
+              tone="amber"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap gap-2">
+              {capex.carWithoutProject.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    drillToPos('capital', {
+                      label: `CAR without Project # (${capex.carWithoutProject.length})`,
+                      crossOrg: true,
+                      poKeys: capex.carWithoutProject.map((r) => r.key),
+                    })
+                  }
+                  className="st-pill st-amber cursor-pointer"
+                >
+                  {capex.carWithoutProject.length} CAR orders without Project # →
+                </button>
+              )}
+              {capex.capexWithAmos.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    drillToPos('capital', {
+                      label: `CapEx with AMOS # (${capex.capexWithAmos.length})`,
+                      poKeys: capex.capexWithAmos.map((r) => r.key),
+                    })
+                  }
+                  className="st-pill st-blue cursor-pointer"
+                >
+                  {capex.capexWithAmos.length} CapEx POs with AMOS # →
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => exportCapexToExcel(capex)}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-[12px] font-semibold"
+              style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--ink)' }}
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export CapEx
+            </button>
+          </div>
+
+          <div className="overflow-x-auto rounded-xl border" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+            <table className="w-full border-collapse text-[12.5px]">
+              <thead>
+                <tr style={{ background: 'var(--surface-2)', borderBottom: '1px solid var(--border)' }}>
+                  <th className="px-3 py-2 text-left font-bold" style={{ color: 'var(--ink-2)' }}>Project #</th>
+                  <th className="px-3 py-2 text-left font-bold" style={{ color: 'var(--ink-2)' }}>Sample Title</th>
+                  <th className="px-3 py-2 text-left font-bold" style={{ color: 'var(--ink-2)' }}>Best Guess</th>
+                  <th className="px-3 py-2 text-left font-bold" style={{ color: 'var(--ink-2)' }}>Orgs / Ships</th>
+                  <th className="px-3 py-2 text-right font-bold" style={{ color: 'var(--ink-2)' }}>POs</th>
+                  <th className="px-3 py-2 text-right font-bold" style={{ color: 'var(--ink-2)' }}>Total USD</th>
+                </tr>
+              </thead>
+              <tbody>
+                {capex.projects.map((p) => (
+                  <tr
+                    key={p.project}
+                    onClick={() =>
+                      drillToPos('capital', {
+                        label: `Project ${p.project}`,
+                        poKeys: p.poKeys,
+                      })
+                    }
+                    className="cursor-pointer border-t transition-colors hover:bg-black/[0.025] dark:hover:bg-white/[0.03]"
+                    style={{ borderColor: 'var(--border)' }}
+                  >
+                    <td className="px-3 py-2 font-mono-code font-bold" style={{ color: 'var(--accent)' }}>
+                      {p.project}
+                    </td>
+                    <td className="max-w-[320px] truncate px-3 py-2" style={{ color: 'var(--ink)' }}>
+                      {p.titleHint}
+                    </td>
+                    <td className="px-3 py-2">
+                      <span
+                        className={`st-pill ${
+                          p.split === 'ht'
+                            ? 'st-blue'
+                            : p.split === 'rf'
+                            ? 'st-violet'
+                            : p.split === 'marine'
+                            ? 'st-green'
+                            : 'st-neutral'
+                        }`}
+                      >
+                        {p.split === 'ht'
+                          ? 'Hotel Tech'
+                          : p.split === 'rf'
+                          ? 'Refurbishment'
+                          : p.split === 'marine'
+                          ? 'Marine'
+                          : 'Unclear'}
+                      </span>
+                      <div className="mt-0.5 text-[11px]" style={{ color: 'var(--ink-3)' }}>
+                        {p.why}
+                      </div>
+                    </td>
+                    <td className="px-3 py-2 text-[12px]" style={{ color: 'var(--ink-2)' }}>
+                      <div className="font-mono-code">{p.orgCodes.join(', ')}</div>
+                      <div className="text-[11px]" style={{ color: 'var(--ink-3)' }}>
+                        {p.ships.map(shipName).join(', ')}
+                      </div>
+                    </td>
+                    <td className="px-3 py-2 text-right font-mono-code tabular-nums" style={{ color: 'var(--ink-2)' }}>
+                      {p.poCount}
+                    </td>
+                    <td className="px-3 py-2 text-right font-mono-code font-bold tabular-nums" style={{ color: 'var(--ink)' }}>
+                      {formatUsd(p.usd)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const KpiCard: React.FC<{
+  label: string;
+  value: string;
+  sub: string;
+  tone?: 'blue' | 'green' | 'amber' | 'violet' | 'red';
+  onClick?: () => void;
+}> = ({ label, value, sub, tone, onClick }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className="studio-panel flex flex-col items-start rounded-2xl p-3.5 text-left transition-transform hover:-translate-y-0.5"
+  >
+    <span className="text-[11px] font-bold tracking-wide uppercase" style={{ color: 'var(--ink-3)' }}>
+      {label}
+    </span>
+    <span
+      className="font-mono-code mt-1 text-[20px] font-bold tabular-nums"
+      style={{ color: tone ? `var(--st-${tone}-fg)` : 'var(--ink)' }}
+    >
+      {value}
+    </span>
+    <span className="mt-0.5 text-[11.5px]" style={{ color: 'var(--ink-3)' }}>
+      {sub}
+    </span>
+  </button>
+);
+
+const RankedCard: React.FC<{
+  title: string;
+  items: Array<{ key: string; label: string; sublabel?: string; usd: number; pos: number; poKeys: string[] }>;
+  onPick: (item: { key: string; label: string; usd: number; pos: number; poKeys: string[] }) => void;
+}> = ({ title, items, onPick }) => {
+  const max = Math.max(...items.map((x) => x.usd), 1);
+  return (
+    <div className="studio-panel rounded-2xl p-4">
+      <h3 className="text-[13.5px] font-bold" style={{ color: 'var(--ink)' }}>
+        {title}
+      </h3>
+      <div className="mt-2.5 space-y-2">
+        {items.map((it) => (
+          <button
+            key={it.key}
+            type="button"
+            onClick={() => onPick(it)}
+            className="block w-full text-left transition-opacity hover:opacity-80"
+          >
+            <div className="flex items-baseline justify-between gap-2 text-[12px]">
+              <span className="truncate font-medium" style={{ color: 'var(--ink)' }}>
+                {it.label}
+                {it.sublabel && (
+                  <span className="ml-1.5 font-normal" style={{ color: 'var(--ink-3)' }}>
+                    {it.sublabel}
+                  </span>
+                )}
+              </span>
+              <span className="font-mono-code shrink-0 font-semibold tabular-nums" style={{ color: 'var(--ink-2)' }}>
+                {formatShortUsd(it.usd)} ({it.pos})
+              </span>
+            </div>
+            <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full" style={{ background: 'var(--surface-2)' }}>
+              <div
+                className="h-full rounded-full"
+                style={{
+                  width: `${Math.max(3, Math.round((it.usd / max) * 100))}%`,
+                  background: 'var(--accent)',
+                }}
+              />
+            </div>
+          </button>
+        ))}
+        {!items.length && (
+          <p className="text-[12px]" style={{ color: 'var(--ink-3)' }}>
+            No entries in scope
+          </p>
+        )}
+      </div>
+    </div>
+  );
+};

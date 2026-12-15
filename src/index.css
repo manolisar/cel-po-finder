@@ -1,0 +1,273 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/atkinson-hyperlegible-next-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./assets/fonts/atkinson-hyperlegible-next-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./assets/fonts/atkinson-hyperlegible-next-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/atkinson-hyperlegible-mono-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Mono";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./assets/fonts/atkinson-hyperlegible-mono-600.woff2") format("woff2");
+}
+
+:root {
+  --font-sans: "Atkinson Hyperlegible Next", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Figma UI3 Light Studio Tokens */
+  --canvas: #F1F3F6;
+  --surface: #FFFFFF;
+  --surface-2: #ECEFF4;
+  --surface-hover: #F5F7FA;
+  --border: #E4E7EC;
+  --border-strong: #D0D7E2;
+  --ink: #111827;
+  --ink-2: #4B5563;
+  --ink-3: #6B7280;
+  --accent: #0D6EFD;
+  --accent-hover: #0B5ED7;
+  --accent-soft: #EBF3FF;
+  --accent-border: #BFDBFE;
+  --navy: #0F2544;
+
+  /* Semantic Status Tokens */
+  --st-green-bg: #ECFDF5;
+  --st-green-fg: #047857;
+  --st-green-bd: #A7F3D0;
+
+  --st-blue-bg: #EFF6FF;
+  --st-blue-fg: #1D4ED8;
+  --st-blue-bd: #BFDBFE;
+
+  --st-amber-bg: #FFFBEB;
+  --st-amber-fg: #B45309;
+  --st-amber-bd: #FDE68A;
+
+  --st-violet-bg: #F5F3FF;
+  --st-violet-fg: #6D28D9;
+  --st-violet-bd: #DDD6FE;
+
+  --st-red-bg: #FEF2F2;
+  --st-red-fg: #B91C1C;
+  --st-red-bd: #FECACA;
+
+  --st-neutral-bg: #F3F4F6;
+  --st-neutral-fg: #4B5563;
+  --st-neutral-bd: #E5E7EB;
+
+  --shadow-float: 0 1px 2px rgba(15, 37, 68, 0.05), 0 8px 24px -6px rgba(15, 37, 68, 0.08);
+  --shadow-popover: 0 4px 12px rgba(15, 37, 68, 0.08), 0 16px 40px -8px rgba(15, 37, 68, 0.14);
+}
+
+html.dark {
+  /* Night Watch Dark Studio Tokens */
+  --canvas: #0A0E14;
+  --surface: #121821;
+  --surface-2: #1B2432;
+  --surface-hover: #17202D;
+  --border: #222D3D;
+  --border-strong: #324156;
+  --ink: #F3F4F6;
+  --ink-2: #B0BAC9;
+  --ink-3: #8391A6;
+  --accent: #0D99FF;
+  --accent-hover: #38AEFF;
+  --accent-soft: rgba(13, 153, 255, 0.14);
+  --accent-border: rgba(13, 153, 255, 0.35);
+  --navy: #0B192E;
+
+  --st-green-bg: rgba(16, 185, 129, 0.14);
+  --st-green-fg: #6EE7B7;
+  --st-green-bd: rgba(16, 185, 129, 0.32);
+
+  --st-blue-bg: rgba(59, 130, 246, 0.15);
+  --st-blue-fg: #93C5FD;
+  --st-blue-bd: rgba(59, 130, 246, 0.34);
+
+  --st-amber-bg: rgba(245, 158, 11, 0.15);
+  --st-amber-fg: #FCD34D;
+  --st-amber-bd: rgba(245, 158, 11, 0.34);
+
+  --st-violet-bg: rgba(139, 92, 246, 0.16);
+  --st-violet-fg: #C4B5FD;
+  --st-violet-bd: rgba(139, 92, 246, 0.34);
+
+  --st-red-bg: rgba(239, 68, 68, 0.15);
+  --st-red-fg: #FCA5A5;
+  --st-red-bd: rgba(239, 68, 68, 0.34);
+
+  --st-neutral-bg: rgba(148, 163, 184, 0.12);
+  --st-neutral-fg: #CBD5E1;
+  --st-neutral-bd: rgba(148, 163, 184, 0.24);
+
+  --shadow-float: 0 2px 6px rgba(0, 0, 0, 0.32), 0 12px 30px -6px rgba(0, 0, 0, 0.45);
+  --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.48), 0 20px 48px -8px rgba(0, 0, 0, 0.65);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--canvas);
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-mono-code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Studio surfaces */
+.studio-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-float);
+}
+
+.studio-popover {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-popover);
+}
+
+/* Semantic Status Pills */
+.st-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.st-pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+.st-green {
+  background: var(--st-green-bg);
+  color: var(--st-green-fg);
+  border-color: var(--st-green-bd);
+}
+.st-blue {
+  background: var(--st-blue-bg);
+  color: var(--st-blue-fg);
+  border-color: var(--st-blue-bd);
+}
+.st-amber {
+  background: var(--st-amber-bg);
+  color: var(--st-amber-fg);
+  border-color: var(--st-amber-bd);
+}
+.st-violet {
+  background: var(--st-violet-bg);
+  color: var(--st-violet-fg);
+  border-color: var(--st-violet-bd);
+}
+.st-red {
+  background: var(--st-red-bg);
+  color: var(--st-red-fg);
+  border-color: var(--st-red-bd);
+}
+.st-neutral {
+  background: var(--st-neutral-bg);
+  color: var(--st-neutral-fg);
+  border-color: var(--st-neutral-bd);
+}
+
+/* Thin subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-3);
+}
+
+/* Print Summary — A4 landscape light theme */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+  html,
+  html.dark {
+    --canvas: #FFFFFF !important;
+    --surface: #FFFFFF !important;
+    --surface-2: #F3F4F6 !important;
+    --border: #D1D5DB !important;
+    --ink: #111827 !important;
+    --ink-2: #374151 !important;
+    --ink-3: #6B7280 !important;
+    background: #FFFFFF !important;
+    color: #111827 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-full {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
