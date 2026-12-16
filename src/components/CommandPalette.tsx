@@ -30,7 +30,7 @@ const NAV_TARGETS: Array<{ key: NavAreaKey; label: string; keywords: string }> =
   { key: 'others', label: 'Other Orgs', keywords: 'others' },
   { key: 'gmo', label: 'Tool: OpEx GMO Executive Summary', keywords: 'opex gmo executive summary' },
   { key: 'acheck', label: 'Tool: Account check (MarineCheck)', keywords: 'account check audit marinecheck' },
-  { key: 'cancelled', label: 'Tool: Cancelled (not redone) Tree', keywords: 'cancelled void not redone tree' },
+  { key: 'cancelled', label: 'Tool: Cancelled (not recreated) Tree', keywords: 'cancelled void not recreated tree' },
   { key: 'structure', label: 'Tool: Account structure & decoder', keywords: 'account structure decoder chart' },
 ];
 

@@ -29,7 +29,7 @@ export interface CancelledRecord {
   val: number;
   match: ReplacementMatch | null;
   certainty: CertaintyLevel;
-  certaintyLabel: 'High' | 'Medium' | 'Low' | 'Not redone';
+  certaintyLabel: 'High' | 'Medium' | 'Low' | 'Not recreated';
   isRedone: boolean;
   hay: string;
 }
@@ -408,7 +408,7 @@ export function computeCancelledAnalysis(
     const desc = accountDescription(acct, structure);
     const isRedone = Boolean(best && best.score >= 50);
     const certainty: CertaintyLevel = best ? best.level : 'none';
-    const certaintyLabel = best ? best.levelLabel : 'Not redone';
+    const certaintyLabel = best ? best.levelLabel : 'Not recreated';
 
     const rec: CancelledRecord = {
       po: c,

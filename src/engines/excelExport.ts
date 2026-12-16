@@ -214,9 +214,9 @@ export function exportCancelledToExcel(
   }));
 
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(notRedoneRows), 'Not redone');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(notRedoneRows), 'Not recreated');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(treeRows), 'By Org & Account');
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(redoneRows), 'Redone (matched)');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(redoneRows), 'Recreated (matched)');
   downloadWorkbook(wb, filename);
 }
 

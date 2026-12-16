@@ -64,7 +64,7 @@ export const CancelledTreeView: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-[18px] font-bold tracking-tight" style={{ color: 'var(--ink)' }}>
-            Cancelled (Not Redone) — Org → Account → PO Tree
+            Cancelled (Not Recreated) — Org → Account → PO Tree
           </h2>
           <p className="text-[12.5px]" style={{ color: 'var(--ink-3)' }}>
             Compares cancelled/withdrawn/rejected POs against all loaded live orders on the same ship (−15 to +240 days) by Title, Line Items, and Part/Maker Ref.
@@ -91,7 +91,7 @@ export const CancelledTreeView: React.FC = () => {
           style={{ borderColor: mode === 'notRedone' ? 'var(--st-red-bd)' : 'var(--border)' }}
         >
           <div className="text-[11px] font-bold uppercase" style={{ color: 'var(--ink-3)' }}>
-            Not Redone
+            Not Recreated
           </div>
           <div className="font-mono-code mt-1 text-[20px] font-bold tabular-nums" style={{ color: 'var(--st-red-fg)' }}>
             {analysis.counts.notRedone}
@@ -108,7 +108,7 @@ export const CancelledTreeView: React.FC = () => {
           style={{ borderColor: mode === 'redone' ? 'var(--st-green-bd)' : 'var(--border)' }}
         >
           <div className="text-[11px] font-bold uppercase" style={{ color: 'var(--ink-3)' }}>
-            Redone (Matched)
+            Recreated (Matched)
           </div>
           <div className="font-mono-code mt-1 text-[20px] font-bold tabular-nums" style={{ color: 'var(--st-green-fg)' }}>
             {analysis.counts.redone}

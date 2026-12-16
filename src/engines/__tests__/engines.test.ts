@@ -131,7 +131,7 @@ describe('Dataset assembly & business engines', () => {
     expect(audit.items.some((i) => i.po.po === 'PO-MISCODED' && i.level === 'high')).toBe(true);
   });
 
-  it('detects redone cancelled POs even when both PO # and AMOS # change', () => {
+  it('detects recreated cancelled POs even when both PO # and AMOS # change', () => {
     const cancelled = makeRawLine({
       po: 'PO-OLD-1',
       amos: '2026111EG1',

@@ -48,7 +48,7 @@ console.log(`Food 121101 dropped: ${foodDropped.lines} lines, ${foodDropped.pos}
 console.log(`OpEx GMO: ${gmo.totalPos.size} POs, $${Math.round(gmo.totalUsd).toLocaleString()} (HT $${Math.round(gmo.htUsd).toLocaleString()}, Mar $${Math.round(gmo.marUsd).toLocaleString()}, RF $${Math.round(gmo.rfUsd).toLocaleString()})`);
 console.log(`CapEx: ${capex.totalPos} POs across ${capex.projects.length} projects, $${Math.round(capex.totalUsd).toLocaleString()}`);
 console.log(`Account Check flags: ${audit.counts.total} (High: ${audit.counts.high}, Med: ${audit.counts.medium}, HotelOps: ${audit.counts.hotelops}, OrgMix: ${audit.counts.orgmix})`);
-console.log(`Cancelled analysis: ${cancelled.counts.total} cancelled (${cancelled.counts.notRedone} not redone, ${cancelled.counts.redone} redone)`);
+console.log(`Cancelled analysis: ${cancelled.counts.total} cancelled (${cancelled.counts.notRedone} not recreated, ${cancelled.counts.redone} recreated)`);
 if (res.warnings.length) {
   console.log('Warnings:', res.warnings);
 }

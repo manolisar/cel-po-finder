@@ -41,7 +41,7 @@ const ORDER_ITEMS: NavItemDef[] = [
 const TOOL_ITEMS: NavItemDef[] = [
   { key: 'gmo', code: 'GMO', label: 'OpEx GMO', icon: PieChart },
   { key: 'acheck', code: 'Audit', label: 'Account check', icon: ClipboardCheck },
-  { key: 'cancelled', code: 'Void', label: 'Cancelled (not redone)', icon: XCircle },
+  { key: 'cancelled', code: 'Void', label: 'Cancelled (not recreated)', icon: XCircle },
   { key: 'structure', code: 'Chart', label: 'Account structure', icon: BookOpen },
 ];
 
