@@ -40,7 +40,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ onExportCurrent 
     setCmdkOpen,
     rows,
     setArea,
-    openInspector,
+    focusPo,
     toggleTheme,
     theme,
     density,
@@ -94,7 +94,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ onExportCurrent 
             subtitle: `${shipName(r.vessel)} · ${r.supplier || 'No supplier'} · ${formatStatus(r.status)}`,
             badge: formatUsd(r.isVoid ? r.void : r.live),
             run: () => {
-              openInspector(r.key);
+              focusPo(r.key);
               setCmdkOpen(false);
             },
           });
@@ -203,7 +203,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ onExportCurrent 
     theme,
     density,
     onExportCurrent,
-    openInspector,
+    focusPo,
     resetFilters,
     setArea,
     setCmdkOpen,

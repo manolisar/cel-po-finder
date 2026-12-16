@@ -32,7 +32,6 @@ import type { OrderAreaKey, PoSubFilter, WorkspaceSubTab } from '../types/po';
 
 interface OrgWorkspaceViewProps {
   area: OrderAreaKey;
-  onVisibleKeysChange: (keys: string[]) => void;
   onFilteredPosChange: (keys: string[]) => void;
 }
 
@@ -47,7 +46,6 @@ const SUB_FILTERS: Array<{ key: PoSubFilter; label: string }> = [
 
 export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
   area,
-  onVisibleKeysChange,
   onFilteredPosChange,
 }) => {
   const {
@@ -79,7 +77,7 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
     density,
     setDensity,
     structure,
-    openInspector,
+    focusPo,
     drillToPos,
   } = usePoStore();
 
@@ -154,9 +152,8 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
 
   useEffect(() => {
     const keys = filteredResult.items.map((x) => x.po.key);
-    onVisibleKeysChange(keys);
     onFilteredPosChange(keys);
-  }, [filteredResult.items, onVisibleKeysChange, onFilteredPosChange]);
+  }, [filteredResult.items, onFilteredPosChange]);
 
   // Filter dropdown options derived from scoped area rows
   const filterOptions = useMemo(() => {
@@ -688,7 +685,7 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
                   <button
                     key={r.key}
                     type="button"
-                    onClick={() => openInspector(r.key)}
+                    onClick={() => focusPo(r.key)}
                     className="flex w-full items-center justify-between gap-3 py-2 text-left transition-colors hover:opacity-80"
                   >
                     <div className="min-w-0">

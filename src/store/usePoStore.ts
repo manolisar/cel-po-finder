@@ -154,6 +154,7 @@ export interface PoStoreState {
   setSelectedKeys: (keys: string[]) => void;
   clearSelection: () => void;
   openInspector: (key: string | null) => void;
+  focusPo: (key: string) => void;
   setCmdkOpen: (open: boolean) => void;
   toggleTheme: () => void;
   setDensity: (d: RowDensity) => void;
@@ -433,6 +434,51 @@ export const usePoStore = create<PoStoreState>((set, get) => ({
   setSelectedKeys: (selectedKeys) => set({ selectedKeys }),
   clearSelection: () => set({ selectedKeys: [] }),
   openInspector: (inspectedKey) => set({ inspectedKey }),
+
+  focusPo: (key) => {
+    const s = get();
+    const target = s.rows.find((r) => r.key === key);
+    if (!target) {
+      set({ inspectedKey: key });
+      return;
+    }
+    const orderAreas: OrderAreaKey[] = [
+      'o3017',
+      'o3021',
+      'o3031',
+      'o3033',
+      'o3036',
+      'o3213',
+      'capital',
+      'others',
+    ];
+    let nextArea: OrderAreaKey = orderAreas.includes(s.area as OrderAreaKey)
+      ? (s.area as OrderAreaKey)
+      : 'o3033';
+    if (!target.amosOnly && !(target.area[nextArea]?.codes.length > 0)) {
+      const home = orderAreas.find((a) => (target.area[a]?.codes.length || 0) > 0);
+      if (home) nextArea = home;
+    }
+    const nextSubFilter: PoSubFilter = target.amosOnly
+      ? 'amosmissing'
+      : target.isVoid
+      ? 'void'
+      : 'main';
+
+    set({
+      area: nextArea,
+      workspaceTab: 'orders',
+      subFilter: nextSubFilter,
+      query: '',
+      selectedAccounts: [],
+      selectedStatuses: [],
+      owner: '',
+      amosStatus: '',
+      lateOnly: false,
+      drill: null,
+      inspectedKey: key,
+    });
+  },
   setCmdkOpen: (cmdkOpen) => set({ cmdkOpen }),
 
   toggleTheme: () => {

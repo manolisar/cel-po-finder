@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppHeader } from './components/AppHeader';
 import { Sidebar } from './components/Sidebar';
 import { ScopeBar } from './components/ScopeBar';
-import { PoInspector } from './components/PoInspector';
 import { CommandPalette } from './components/CommandPalette';
 import { BulkActionPill } from './components/BulkActionPill';
 import { EmptyStartScreen } from './components/EmptyStartScreen';
@@ -38,7 +37,6 @@ export const App: React.FC = () => {
   } = usePoStore();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [visibleKeys, setVisibleKeys] = useState<string[]>([]);
   const [filteredKeys, setFilteredKeys] = useState<string[]>([]);
 
   // Check for previously connected PO_Data folder handle on startup (silent check)
@@ -109,15 +107,11 @@ export const App: React.FC = () => {
           ) : ORDER_AREAS.has(area) ? (
             <OrgWorkspaceView
               area={area as OrderAreaKey}
-              onVisibleKeysChange={setVisibleKeys}
               onFilteredPosChange={setFilteredKeys}
             />
           ) : null}
         </main>
       </div>
-
-      {/* Floating Right PO Inspector */}
-      <PoInspector visibleKeys={visibleKeys} />
 
       {/* Floating Bottom Selection Pill */}
       <BulkActionPill />

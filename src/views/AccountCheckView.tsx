@@ -1,17 +1,19 @@
 import React, { useMemo, useState } from 'react';
-import { Download, Search } from 'lucide-react';
+import { ChevronDown, ChevronRight, Download, Search } from 'lucide-react';
 import { usePoStore } from '../store/usePoStore';
 import { runAccountCheck, type AccountCheckLevel } from '../engines/marineCheck';
 import { exportAccountCheckToExcel } from '../engines/excelExport';
 import { formatDateShort, formatUsd, shipName } from '../parsers/helpers';
+import { PoDetailPanel } from '../components/PoDetailPanel';
 
 export const AccountCheckView: React.FC = () => {
-  const { rows, selectedShips, dateRange, structure, reviews, setReview, openInspector } =
+  const { rows, selectedShips, dateRange, structure, reviews, setReview } =
     usePoStore();
 
   const [levelFilter, setLevelFilter] = useState<'all' | AccountCheckLevel>('all');
   const [verdictFilter, setVerdictFilter] = useState<'all' | 'unreviewed' | 'miscoded' | 'ok' | 'later'>('all');
   const [q, setQ] = useState('');
+  const [expandedKey, setExpandedKey] = useState<string | null>(null);
 
   const audit = useMemo(
     () => runAccountCheck(rows, selectedShips, dateRange, structure),
@@ -150,21 +152,29 @@ export const AccountCheckView: React.FC = () => {
       <div className="space-y-2.5">
         {visible.slice(0, 200).map((item) => {
           const rv = reviews[item.po.key];
+          const isExpanded = expandedKey === item.po.key;
+          const toggleExpand = () =>
+            setExpandedKey(isExpanded ? null : item.po.key);
           return (
             <div
               key={item.po.key}
-              className="studio-panel rounded-xl p-3.5"
+              className="studio-panel overflow-hidden rounded-xl"
             >
-              <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-3 p-3.5">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className={`st-pill ${pillTone(item.level)}`}>{item.levelLabel}</span>
                     <button
                       type="button"
-                      onClick={() => openInspector(item.po.key)}
-                      className="font-mono-code text-[13px] font-bold hover:underline"
+                      onClick={toggleExpand}
+                      className="font-mono-code inline-flex items-center gap-1 text-[13px] font-bold hover:underline"
                       style={{ color: 'var(--accent)' }}
                     >
+                      {isExpanded ? (
+                        <ChevronDown className="h-3.5 w-3.5" />
+                      ) : (
+                        <ChevronRight className="h-3.5 w-3.5" />
+                      )}
                       {item.po.po}
                     </button>
                     {item.po.amos && (
@@ -179,7 +189,7 @@ export const AccountCheckView: React.FC = () => {
 
                   <button
                     type="button"
-                    onClick={() => openInspector(item.po.key)}
+                    onClick={toggleExpand}
                     className="mt-1 block text-left text-[13.5px] font-semibold hover:underline"
                     style={{ color: 'var(--ink)' }}
                   >
@@ -267,6 +277,12 @@ export const AccountCheckView: React.FC = () => {
                   )}
                 </div>
               </div>
+              {isExpanded && (
+                <PoDetailPanel
+                  po={item.po}
+                  onClose={() => setExpandedKey(null)}
+                />
+              )}
             </div>
           );
         })}

@@ -10,14 +10,16 @@ import { usePoStore } from '../store/usePoStore';
 import { buildCancelledTree, computeCancelledAnalysis } from '../engines/cancelledEngine';
 import { exportCancelledToExcel } from '../engines/excelExport';
 import { formatDateShort, formatShortUsd, formatUsd, shipName } from '../parsers/helpers';
+import { PoDetailPanel } from '../components/PoDetailPanel';
 
 export const CancelledTreeView: React.FC = () => {
-  const { rows, selectedShips, dateRange, structure, openInspector } = usePoStore();
+  const { rows, selectedShips, dateRange, structure } = usePoStore();
   const [mode, setMode] = useState<'notRedone' | 'redone' | 'all'>('notRedone');
   const [q, setQ] = useState('');
   const [expandedOrgs, setExpandedOrgs] = useState<Record<string, boolean>>({});
   const [expandedAccts, setExpandedAccts] = useState<Record<string, boolean>>({});
   const [defaultExpanded, setDefaultExpanded] = useState(true);
+  const [expandedRow, setExpandedRow] = useState<{ poKey: string; view: 'self' | 'rep' } | null>(null);
 
   const analysis = useMemo(
     () => computeCancelledAnalysis(rows, selectedShips, dateRange, structure),
@@ -264,71 +266,121 @@ export const CancelledTreeView: React.FC = () => {
                                 </tr>
                               </thead>
                               <tbody>
-                                {acctGroup.items.map((item) => (
-                                  <tr
-                                    key={item.po.key}
-                                    onClick={() => openInspector(item.po.key)}
-                                    className="cursor-pointer border-t transition-colors hover:bg-black/[0.025] dark:hover:bg-white/[0.03]"
-                                    style={{ borderColor: 'var(--border)' }}
-                                  >
-                                    <td className="px-4 py-2 font-medium" style={{ color: 'var(--ink)' }}>
-                                      {shipName(item.po.vessel)}
-                                    </td>
-                                    <td className="px-2 py-2 font-mono-code">
-                                      <div className="font-semibold" style={{ color: 'var(--ink)' }}>
-                                        {item.po.po}
-                                      </div>
-                                      {item.po.amos && (
-                                        <div className="text-[11px]" style={{ color: 'var(--ink-3)' }}>
-                                          {item.po.amos}
-                                        </div>
+                                {acctGroup.items.map((item) => {
+                                  const isSelfOpen =
+                                    expandedRow?.poKey === item.po.key && expandedRow.view === 'self';
+                                  const isRepOpen =
+                                    expandedRow?.poKey === item.po.key &&
+                                    expandedRow.view === 'rep' &&
+                                    Boolean(item.match);
+                                  const isRowOpen = isSelfOpen || isRepOpen;
+                                  return (
+                                    <React.Fragment key={item.po.key}>
+                                      <tr
+                                        onClick={() =>
+                                          setExpandedRow(
+                                            isSelfOpen ? null : { poKey: item.po.key, view: 'self' }
+                                          )
+                                        }
+                                        className="cursor-pointer border-t transition-colors hover:bg-black/[0.025] dark:hover:bg-white/[0.03]"
+                                        style={{
+                                          borderColor: 'var(--border)',
+                                          background: isRowOpen ? 'var(--accent-soft)' : undefined,
+                                        }}
+                                      >
+                                        <td className="px-4 py-2 font-medium" style={{ color: 'var(--ink)' }}>
+                                          <span className="inline-flex items-center gap-1.5">
+                                            {isRowOpen ? (
+                                              <ChevronDown className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                                            ) : (
+                                              <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-60" />
+                                            )}
+                                            {shipName(item.po.vessel)}
+                                          </span>
+                                        </td>
+                                        <td className="px-2 py-2 font-mono-code">
+                                          <div className="font-semibold" style={{ color: 'var(--ink)' }}>
+                                            {item.po.po}
+                                          </div>
+                                          {item.po.amos && (
+                                            <div className="text-[11px]" style={{ color: 'var(--ink-3)' }}>
+                                              {item.po.amos}
+                                            </div>
+                                          )}
+                                        </td>
+                                        <td className="max-w-[340px] px-2 py-2">
+                                          <div className="truncate font-medium" style={{ color: 'var(--ink)' }}>
+                                            {item.po.title}
+                                          </div>
+                                          <div className="truncate text-[11px]" style={{ color: 'var(--ink-3)' }}>
+                                            {item.po.supplier}
+                                          </div>
+                                        </td>
+                                        <td className="px-2 py-2 font-mono-code tabular-nums" style={{ color: 'var(--ink-2)' }}>
+                                          {formatDateShort(item.po.date)}
+                                        </td>
+                                        <td className="px-2 py-2">
+                                          <div className="flex flex-wrap items-center gap-1.5">
+                                            <span className={`st-pill ${certaintyBadge(item.certainty)} !text-[10.5px]`}>
+                                              {item.certaintyLabel}
+                                              {item.match ? ` ${item.match.score}%` : ''}
+                                            </span>
+                                            {item.match && (
+                                              <button
+                                                type="button"
+                                                onClick={(e) => {
+                                                  e.stopPropagation();
+                                                  setExpandedRow(
+                                                    isRepOpen ? null : { poKey: item.po.key, view: 'rep' }
+                                                  );
+                                                }}
+                                                className="font-mono-code inline-flex items-center gap-1 text-[11.5px] font-bold hover:underline"
+                                                style={{ color: 'var(--accent)' }}
+                                                title={`Expand matched PO ${item.match.rep.po} in place`}
+                                              >
+                                                {item.certainty === 'lo' ? 'Possible: ' : '→ '}
+                                                {item.match.rep.po}
+                                                <ExternalLink className="h-3 w-3" />
+                                              </button>
+                                            )}
+                                          </div>
+                                          {item.match?.by && (
+                                            <div className="mt-0.5 text-[10.5px]" style={{ color: 'var(--ink-3)' }}>
+                                              {item.match.by}
+                                            </div>
+                                          )}
+                                        </td>
+                                        <td className="px-4 py-2 text-right font-mono-code font-bold tabular-nums" style={{ color: 'var(--ink)' }}>
+                                          {formatUsd(item.val)}
+                                        </td>
+                                      </tr>
+                                      {isSelfOpen && (
+                                        <tr>
+                                          <td colSpan={6} className="p-0">
+                                            <PoDetailPanel
+                                              po={item.po}
+                                              onClose={() => setExpandedRow(null)}
+                                            />
+                                          </td>
+                                        </tr>
                                       )}
-                                    </td>
-                                    <td className="max-w-[340px] px-2 py-2">
-                                      <div className="truncate font-medium" style={{ color: 'var(--ink)' }}>
-                                        {item.po.title}
-                                      </div>
-                                      <div className="truncate text-[11px]" style={{ color: 'var(--ink-3)' }}>
-                                        {item.po.supplier}
-                                      </div>
-                                    </td>
-                                    <td className="px-2 py-2 font-mono-code tabular-nums" style={{ color: 'var(--ink-2)' }}>
-                                      {formatDateShort(item.po.date)}
-                                    </td>
-                                    <td className="px-2 py-2">
-                                      <div className="flex flex-wrap items-center gap-1.5">
-                                        <span className={`st-pill ${certaintyBadge(item.certainty)} !text-[10.5px]`}>
-                                          {item.certaintyLabel}
-                                          {item.match ? ` ${item.match.score}%` : ''}
-                                        </span>
-                                        {item.match && (
-                                          <button
-                                            type="button"
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              openInspector(item.match!.rep.key);
-                                            }}
-                                            className="font-mono-code inline-flex items-center gap-1 text-[11.5px] font-bold hover:underline"
-                                            style={{ color: 'var(--accent)' }}
-                                            title={`Inspect replacement PO ${item.match.rep.po}`}
-                                          >
-                                            {item.certainty === 'lo' ? 'Possible: ' : '→ '}
-                                            {item.match.rep.po}
-                                            <ExternalLink className="h-3 w-3" />
-                                          </button>
-                                        )}
-                                      </div>
-                                      {item.match?.by && (
-                                        <div className="mt-0.5 text-[10.5px]" style={{ color: 'var(--ink-3)' }}>
-                                          {item.match.by}
-                                        </div>
+                                      {isRepOpen && item.match && (
+                                        <tr>
+                                          <td colSpan={6} className="p-0">
+                                            <PoDetailPanel
+                                              po={item.match.rep}
+                                              onClose={() => setExpandedRow(null)}
+                                              banner={{
+                                                label: `Matched Replacement PO (${item.certaintyLabel} ${item.match.score}% · ${item.match.by})`,
+                                                tone: item.certainty === 'lo' ? 'amber' : 'green',
+                                              }}
+                                            />
+                                          </td>
+                                        </tr>
                                       )}
-                                    </td>
-                                    <td className="px-4 py-2 text-right font-mono-code font-bold tabular-nums" style={{ color: 'var(--ink)' }}>
-                                      {formatUsd(item.val)}
-                                    </td>
-                                  </tr>
-                                ))}
+                                    </React.Fragment>
+                                  );
+                                })}
                               </tbody>
                             </table>
                           </div>
