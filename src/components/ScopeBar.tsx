@@ -52,11 +52,7 @@ export const ScopeBar: React.FC = () => {
     <div className="no-print space-y-2">
       {/* Row 1: Ships + Date Period */}
       <div
-        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2"
-        style={{
-          background: 'var(--surface)',
-          borderColor: 'var(--border)',
-        }}
+        className="studio-panel flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2"
       >
         {/* Ship Chips */}
         <div className="flex flex-wrap items-center gap-1.5">
@@ -70,7 +66,9 @@ export const ScopeBar: React.FC = () => {
           <button
             type="button"
             onClick={() => setSelectedShips([])}
-            className="rounded-full border px-2.5 py-0.5 text-[12px] font-semibold transition-colors"
+            className={`rounded-full border px-2.5 py-0.5 text-[12px] font-semibold transition-all ${
+              selectedShips.length === 0 ? 'studio-btn-3d' : ''
+            }`}
             style={{
               background: selectedShips.length === 0 ? 'var(--accent-soft)' : 'transparent',
               borderColor: selectedShips.length === 0 ? 'var(--accent-border)' : 'var(--border)',
@@ -86,7 +84,9 @@ export const ScopeBar: React.FC = () => {
                 key={code}
                 type="button"
                 onClick={() => toggleShip(code)}
-                className="rounded-full border px-2.5 py-0.5 text-[12px] font-medium transition-colors"
+                className={`rounded-full border px-2.5 py-0.5 text-[12px] font-medium transition-all ${
+                  active ? 'studio-btn-3d' : ''
+                }`}
                 style={{
                   background: active ? 'var(--accent-soft)' : 'transparent',
                   borderColor: active ? 'var(--accent-border)' : 'var(--border)',
@@ -102,8 +102,7 @@ export const ScopeBar: React.FC = () => {
         {/* Period Picker */}
         <div className="flex flex-wrap items-center gap-1.5">
           <div
-            className="inline-flex rounded-lg p-0.5"
-            style={{ background: 'var(--surface-2)' }}
+            className="studio-inset inline-flex rounded-lg p-0.5"
           >
             {PERIODS.map((p) => {
               const active = dateRange.preset === p.key;
@@ -112,11 +111,12 @@ export const ScopeBar: React.FC = () => {
                   key={p.key}
                   type="button"
                   onClick={() => setDateRange({ preset: p.key, from: '', to: '' })}
-                  className="rounded-md px-2.5 py-1 text-[12px] font-semibold transition-colors"
+                  className={`rounded-md px-2.5 py-1 text-[12px] font-semibold transition-all ${
+                    active ? 'studio-tab-active' : ''
+                  }`}
                   style={{
-                    background: active ? 'var(--surface)' : 'transparent',
+                    background: active ? undefined : 'transparent',
                     color: active ? 'var(--ink)' : 'var(--ink-3)',
-                    boxShadow: active ? '0 1px 2px rgba(0,0,0,0.06)' : 'none',
                   }}
                 >
                   {p.label}

@@ -262,8 +262,7 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
         </div>
 
         <div
-          className="no-print inline-flex rounded-xl p-1"
-          style={{ background: 'var(--surface-2)' }}
+          className="no-print studio-inset inline-flex rounded-xl p-1"
         >
           {tabs.map((t) => {
             const Icon = t.icon;
@@ -273,11 +272,12 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
                 key={t.key}
                 type="button"
                 onClick={() => setWorkspaceTab(t.key)}
-                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12.5px] font-semibold transition-all"
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12.5px] font-semibold transition-all ${
+                  active ? 'studio-tab-active' : ''
+                }`}
                 style={{
-                  background: active ? 'var(--surface)' : 'transparent',
+                  background: active ? undefined : 'transparent',
                   color: active ? 'var(--ink)' : 'var(--ink-3)',
-                  boxShadow: active ? '0 1px 2px rgba(0,0,0,0.07)' : 'none',
                 }}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -302,16 +302,31 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
                     key={sf.key}
                     type="button"
                     onClick={() => setSubFilter(sf.key)}
-                    className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-semibold transition-colors"
-                    style={{
-                      background: active ? 'var(--navy)' : 'var(--surface)',
-                      borderColor: active ? 'var(--navy)' : 'var(--border)',
-                      color: active ? '#FFFFFF' : 'var(--ink-2)',
-                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold ${
+                      active ? 'studio-pill-active' : 'studio-pill-btn'
+                    }`}
                   >
-                    <span>{sf.label}</span>
                     <span
-                      className="font-mono-code text-[11px] tabular-nums opacity-80"
+                      style={
+                        !active && sf.key === 'void'
+                          ? { color: 'var(--st-red-fg)' }
+                          : undefined
+                      }
+                    >
+                      {sf.label}
+                    </span>
+                    <span
+                      className="font-mono-code rounded-full px-1.5 py-0.2 text-[10.5px] font-bold tabular-nums"
+                      style={{
+                        background: active
+                          ? 'rgba(255, 255, 255, 0.16)'
+                          : 'var(--surface-2)',
+                        color: active
+                          ? '#FFFFFF'
+                          : sf.key === 'void' && count > 0
+                          ? 'var(--st-red-fg)'
+                          : 'var(--ink-3)',
+                      }}
                     >
                       {count}
                     </span>
@@ -325,16 +340,17 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
                 {filteredResult.items.length.toLocaleString()} orders · {formatUsd(totalShownUsd)}
               </span>
               <div
-                className="inline-flex rounded-lg p-0.5"
-                style={{ background: 'var(--surface-2)' }}
+                className="studio-inset inline-flex rounded-lg p-0.5"
                 title="Row density"
               >
                 <button
                   type="button"
                   onClick={() => setDensity('comfortable')}
-                  className="rounded-md px-2 py-1 text-[11.5px] font-semibold"
+                  className={`rounded-md px-2 py-1 text-[11.5px] font-semibold transition-all ${
+                    density === 'comfortable' ? 'studio-tab-active' : ''
+                  }`}
                   style={{
-                    background: density === 'comfortable' ? 'var(--surface)' : 'transparent',
+                    background: density === 'comfortable' ? undefined : 'transparent',
                     color: density === 'comfortable' ? 'var(--ink)' : 'var(--ink-3)',
                   }}
                 >
@@ -343,9 +359,11 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setDensity('compact')}
-                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-semibold"
+                  className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-semibold transition-all ${
+                    density === 'compact' ? 'studio-tab-active' : ''
+                  }`}
                   style={{
-                    background: density === 'compact' ? 'var(--surface)' : 'transparent',
+                    background: density === 'compact' ? undefined : 'transparent',
                     color: density === 'compact' ? 'var(--ink)' : 'var(--ink-3)',
                   }}
                 >
@@ -358,13 +376,12 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
 
           {/* Uniform 36px Toolbar */}
           <div
-            className="no-print flex flex-wrap items-center gap-2 rounded-xl border p-2.5"
-            style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+            className="no-print studio-panel flex flex-wrap items-center gap-2 rounded-xl p-2.5"
           >
             {/* Global Search Box */}
             <div
-              className="flex h-9 min-w-[240px] flex-1 items-center gap-2 rounded-lg border px-2.5"
-              style={{ background: 'var(--canvas)', borderColor: 'var(--border)' }}
+              className="studio-inset flex h-9 min-w-[240px] flex-1 items-center gap-2 rounded-lg border px-2.5"
+              style={{ borderColor: 'var(--border)' }}
             >
               <Search className="h-4 w-4 shrink-0" style={{ color: 'var(--ink-3)' }} />
               <input
@@ -1097,7 +1114,7 @@ const KpiCard: React.FC<{
   <button
     type="button"
     onClick={onClick}
-    className="studio-panel flex flex-col items-start rounded-2xl p-3.5 text-left transition-transform hover:-translate-y-0.5"
+    className="studio-card-3d flex flex-col items-start rounded-2xl p-3.5 text-left"
   >
     <span className="text-[11px] font-bold tracking-wide uppercase" style={{ color: 'var(--ink-3)' }}>
       {label}

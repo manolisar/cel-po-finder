@@ -90,21 +90,21 @@ export const AccountCheckView: React.FC = () => {
           ['orgmix', `Org / Loc mismatch (${audit.counts.orgmix})`],
           ['nontgs', `Non-TGSC (${audit.counts.nontgs})`],
           ['other', `Other (${audit.counts.other})`],
-        ] as const).map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setLevelFilter(key)}
-            className="rounded-full border px-3 py-1 text-[12px] font-semibold transition-colors"
-            style={{
-              background: levelFilter === key ? 'var(--navy)' : 'var(--surface)',
-              borderColor: levelFilter === key ? 'var(--navy)' : 'var(--border)',
-              color: levelFilter === key ? '#FFFFFF' : 'var(--ink-2)',
-            }}
-          >
-            {label}
-          </button>
-        ))}
+        ] as const).map(([key, label]) => {
+          const active = levelFilter === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setLevelFilter(key)}
+              className={`rounded-full px-3 py-1 text-[12px] font-semibold ${
+                active ? 'studio-pill-active' : 'studio-pill-btn'
+              }`}
+            >
+              {label}
+            </button>
+          );
+        })}
       </div>
 
       {/* Search + Verdict Filter */}
@@ -158,12 +158,16 @@ export const AccountCheckView: React.FC = () => {
           return (
             <div
               key={item.po.key}
-              className="studio-panel overflow-hidden rounded-xl"
+              className={`overflow-hidden rounded-xl transition-all ${
+                isExpanded ? 'studio-focus-block' : 'studio-card-3d'
+              }`}
             >
               <div className="flex flex-wrap items-start justify-between gap-3 p-3.5">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className={`st-pill ${pillTone(item.level)}`}>{item.levelLabel}</span>
+                    <span className={`st-pill ${pillTone(item.level)}`} title={item.levelLabel}>
+                      <span className="st-pill-text">{item.levelLabel}</span>
+                    </span>
                     <button
                       type="button"
                       onClick={toggleExpand}

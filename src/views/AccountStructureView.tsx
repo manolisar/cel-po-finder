@@ -128,17 +128,26 @@ export const AccountStructureView: React.FC = () => {
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-2 text-[12px]">
-          <span className="st-pill st-blue">Bucket: {decoded.bucket}</span>
-          <span className="st-pill st-green">Finder View: {decoded.finderView}</span>
+          <span className="st-pill st-blue">
+            <span className="st-pill-text">Bucket: {decoded.bucket}</span>
+          </span>
+          <span className="st-pill st-green">
+            <span className="st-pill-text">Finder View: {decoded.finderView}</span>
+          </span>
           {decoded.accountTop && (
-            <span className="st-pill st-neutral">
-              Hierarchy: {[decoded.accountTop, decoded.accountGroup, decoded.accountSub].filter(Boolean).join(' › ')}
+            <span
+              className="st-pill st-neutral"
+              title={[decoded.accountTop, decoded.accountGroup, decoded.accountSub].filter(Boolean).join(' › ')}
+            >
+              <span className="st-pill-text">
+                Hierarchy: {[decoded.accountTop, decoded.accountGroup, decoded.accountSub].filter(Boolean).join(' › ')}
+              </span>
             </span>
           )}
           {decoded.locationWarning && (
-            <span className="st-pill st-amber inline-flex items-center gap-1">
-              <AlertTriangle className="h-3 w-3" />
-              {decoded.locationWarning}
+            <span className="st-pill st-amber" title={decoded.locationWarning}>
+              <AlertTriangle className="h-3 w-3 shrink-0" />
+              <span className="st-pill-text">{decoded.locationWarning}</span>
             </span>
           )}
         </div>

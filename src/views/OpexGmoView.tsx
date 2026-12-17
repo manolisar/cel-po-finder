@@ -53,7 +53,7 @@ export const OpexGmoView: React.FC = () => {
         <button
           type="button"
           onClick={() => drillCross('GMO Total', [...rollup.gmoPos])}
-          className="studio-panel rounded-2xl p-4 text-left transition-transform hover:-translate-y-0.5"
+          className="studio-card-3d rounded-2xl p-4 text-left"
         >
           <div className="text-[11px] font-bold uppercase" style={{ color: 'var(--ink-3)' }}>
             GMO OpEx
@@ -69,7 +69,7 @@ export const OpexGmoView: React.FC = () => {
         <button
           type="button"
           onClick={() => drillCross('Hotel Technical (3033)', [...rollup.htPos])}
-          className="studio-panel rounded-2xl p-4 text-left transition-transform hover:-translate-y-0.5"
+          className="studio-card-3d rounded-2xl p-4 text-left"
         >
           <div className="text-[11px] font-bold uppercase" style={{ color: 'var(--ink-3)' }}>
             Hotel Technical
@@ -85,7 +85,7 @@ export const OpexGmoView: React.FC = () => {
         <button
           type="button"
           onClick={() => drillCross('Marine (5 orgs)', [...rollup.marPos])}
-          className="studio-panel rounded-2xl p-4 text-left transition-transform hover:-translate-y-0.5"
+          className="studio-card-3d rounded-2xl p-4 text-left"
         >
           <div className="text-[11px] font-bold uppercase" style={{ color: 'var(--ink-3)' }}>
             Marine (5 orgs)
@@ -101,7 +101,7 @@ export const OpexGmoView: React.FC = () => {
         <button
           type="button"
           onClick={() => drillCross('Refurbishment', [...rollup.rfPos])}
-          className="studio-panel rounded-2xl p-4 text-left transition-transform hover:-translate-y-0.5"
+          className="studio-card-3d rounded-2xl p-4 text-left"
         >
           <div className="text-[11px] font-bold uppercase" style={{ color: 'var(--ink-3)' }}>
             Refurbishment
@@ -117,7 +117,7 @@ export const OpexGmoView: React.FC = () => {
         <button
           type="button"
           onClick={() => drillCross('Drydock (625xxx)', [...rollup.drydockPos])}
-          className="studio-panel rounded-2xl p-4 text-left transition-transform hover:-translate-y-0.5"
+          className="studio-card-3d rounded-2xl p-4 text-left"
         >
           <div className="text-[11px] font-bold uppercase" style={{ color: 'var(--ink-3)' }}>
             Drydock Share & 3m Trend

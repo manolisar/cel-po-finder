@@ -61,11 +61,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onImportClick, onExportCur
 
   return (
     <header
-      className="no-print sticky top-0 z-30 flex h-[54px] items-center justify-between gap-3 border-b px-4"
-      style={{
-        background: 'var(--surface)',
-        borderColor: 'var(--border)',
-      }}
+      className="no-print studio-header sticky top-0 z-30 flex h-[54px] items-center justify-between gap-3 px-4"
     >
       {/* Left: Brand Identity */}
       <div className="flex min-w-0 items-center gap-2.5">
@@ -92,9 +88,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onImportClick, onExportCur
       <button
         type="button"
         onClick={() => setCmdkOpen(true)}
-        className="group flex h-9 w-full max-w-[420px] items-center justify-between gap-2 rounded-lg border px-3 text-left text-[13px] transition-colors"
+        className="studio-inset group flex h-9 w-full max-w-[420px] items-center justify-between gap-2 rounded-lg border px-3 text-left text-[13px] transition-colors"
         style={{
-          background: 'var(--canvas)',
           borderColor: 'var(--border)',
           color: 'var(--ink-3)',
         }}
@@ -267,7 +262,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onImportClick, onExportCur
             type="button"
             disabled={loading}
             onClick={() => (folderName ? syncSavedFolder(false) : pickAndSyncFolder())}
-            className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-[12.5px] font-semibold text-white transition-colors disabled:opacity-50"
+            className="studio-btn-primary flex h-9 items-center gap-1.5 rounded-lg px-3 text-[12.5px] font-semibold text-white disabled:opacity-50"
             style={{ background: 'var(--accent)' }}
             title={folderName ? `Sync "${folderName}" folder` : 'Connect local PO_Data folder'}
           >

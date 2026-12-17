@@ -100,9 +100,8 @@ export const PoDetailPanel: React.FC<PoDetailPanelProps> = ({
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className="cursor-default border-t px-4 py-3.5 text-[12.5px]"
+      className="studio-inset cursor-default border-t px-4 py-3.5 text-[12.5px]"
       style={{
-        background: 'var(--canvas)',
         borderColor: 'var(--border)',
       }}
     >
@@ -154,7 +153,9 @@ export const PoDetailPanel: React.FC<PoDetailPanelProps> = ({
                 <Copy className="h-3 w-3 opacity-60" />
               </button>
             )}
-            <span className={`st-pill st-${tone}`}>{formatStatus(po.status)}</span>
+            <span className={`st-pill st-${tone}`} title={formatStatus(po.status)}>
+              <span className="st-pill-text">{formatStatus(po.status)}</span>
+            </span>
             <span className="text-[12px]" style={{ color: 'var(--ink-3)' }}>
               {shipName(po.vessel)} · {po.supplier || 'No supplier'}
             </span>
@@ -201,8 +202,7 @@ export const PoDetailPanel: React.FC<PoDetailPanelProps> = ({
         {/* Left: 5-Step Workflow Stepper + Alerts */}
         <div className="space-y-2.5 lg:col-span-5">
           <div
-            className="rounded-xl border p-3"
-            style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+            className="studio-panel rounded-xl p-3"
           >
             <div
               className="mb-2 text-[10.5px] font-bold tracking-wider uppercase"
@@ -353,8 +353,7 @@ export const PoDetailPanel: React.FC<PoDetailPanelProps> = ({
 
         {/* Right: Property Grid */}
         <div
-          className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-xl border p-3 text-[12px] sm:grid-cols-3 lg:col-span-7"
-          style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
+          className="studio-panel grid grid-cols-2 gap-x-4 gap-y-2 rounded-xl p-3 text-[12px] sm:grid-cols-3 lg:col-span-7"
         >
           <Prop label="Order Date" value={formatDateShort(po.date)} mono />
           <Prop label="ETA / Need By" value={formatDateShort(po.eta)} mono />
@@ -374,8 +373,7 @@ export const PoDetailPanel: React.FC<PoDetailPanelProps> = ({
 
       {/* Line Items Table */}
       <div
-        className="mt-3 overflow-hidden rounded-xl border"
-        style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+        className="studio-panel mt-3 overflow-hidden rounded-xl"
       >
         <div
           className="flex items-center justify-between border-b px-3 py-1.5 text-[11px] font-bold tracking-wider uppercase"
@@ -388,7 +386,7 @@ export const PoDetailPanel: React.FC<PoDetailPanelProps> = ({
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border)', color: 'var(--ink-3)' }}>
                 <th className="w-10 px-2.5 py-1.5 text-left font-semibold">#</th>
-                <th className="w-32 px-2 py-1.5 text-left font-semibold">Status</th>
+                <th className="w-44 px-2 py-1.5 text-left font-semibold">Status</th>
                 <th className="px-2 py-1.5 text-left font-semibold">Description / Part & Maker Ref</th>
                 <th className="w-28 px-2 py-1.5 text-left font-semibold">Qty / Rec</th>
                 <th className="w-28 px-2 py-1.5 text-left font-semibold">ETA / Rec</th>
@@ -415,12 +413,15 @@ export const PoDetailPanel: React.FC<PoDetailPanelProps> = ({
                     <td className="px-2.5 py-2 font-mono-code font-bold" style={{ color: 'var(--ink-3)' }}>
                       {it.n}
                     </td>
-                    <td className="px-2 py-2">
-                      <span className={`st-pill st-${lTone} !px-1.5 !py-0 !text-[10.5px]`}>
-                        {formatStatus(it.st)}
+                    <td className="max-w-[176px] overflow-hidden px-2 py-2">
+                      <span
+                        className={`st-pill st-${lTone} !px-2 !py-0.5 !text-[10.5px]`}
+                        title={formatStatus(it.st)}
+                      >
+                        <span className="st-pill-text">{formatStatus(it.st)}</span>
                       </span>
                       {it.lt && (
-                        <div className="mt-0.5 text-[10.5px]" style={{ color: 'var(--ink-3)' }}>
+                        <div className="mt-0.5 truncate text-[10.5px]" style={{ color: 'var(--ink-3)' }}>
                           {it.lt}
                         </div>
                       )}

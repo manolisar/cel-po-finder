@@ -41,7 +41,7 @@ const ORDER_ITEMS: NavItemDef[] = [
 const TOOL_ITEMS: NavItemDef[] = [
   { key: 'gmo', code: 'GMO', label: 'OpEx GMO', icon: PieChart },
   { key: 'acheck', code: 'Audit', label: 'Account check', icon: ClipboardCheck },
-  { key: 'cancelled', code: 'Void', label: 'Cancelled (not recreated)', icon: XCircle },
+  { key: 'cancelled', code: 'Void', label: 'Cancelled', icon: XCircle },
   { key: 'structure', code: 'Chart', label: 'Account structure', icon: BookOpen },
 ];
 
@@ -83,12 +83,17 @@ export const Sidebar: React.FC = () => {
   const renderBtn = (item: NavItemDef, isTool = false) => {
     const Icon = item.icon;
     const active = area === item.key;
+    const isDanger = item.key === 'cancelled';
     const disabled = !hasData && item.key !== 'structure';
     const count = counts[item.key];
     const orgName =
       item.key.startsWith('o') && structure.orgs[item.code]?.name
         ? structure.orgs[item.code].name
         : item.label;
+
+    const activeBg = isDanger ? 'var(--st-red-bg)' : 'var(--accent-soft)';
+    const activeFg = isDanger ? 'var(--st-red-fg)' : 'var(--accent)';
+    const activeBd = isDanger ? 'var(--st-red-bd)' : 'var(--accent-border)';
 
     return (
       <button
@@ -98,14 +103,16 @@ export const Sidebar: React.FC = () => {
         onClick={() => setArea(item.key)}
         title={sidebarCollapsed ? `${item.code} — ${orgName}` : undefined}
         className={`group relative flex w-full items-center rounded-xl transition-all disabled:cursor-not-allowed disabled:opacity-45 ${
+          active ? 'studio-tab-active' : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
+        } ${
           sidebarCollapsed
             ? 'flex-col justify-center gap-0.5 px-1 py-2'
             : 'justify-between gap-2 px-2.5 py-2 text-left'
         }`}
         style={{
-          background: active ? 'var(--accent-soft)' : 'transparent',
-          color: active ? 'var(--accent)' : 'var(--ink-2)',
-          border: active ? '1px solid var(--accent-border)' : '1px solid transparent',
+          background: active ? activeBg : 'transparent',
+          color: active ? activeFg : isDanger ? 'var(--st-red-fg)' : 'var(--ink-2)',
+          border: active ? `1px solid ${activeBd}` : '1px solid transparent',
         }}
       >
         <div
@@ -124,14 +131,14 @@ export const Sidebar: React.FC = () => {
                 {!isTool && item.key.startsWith('o') && (
                   <span
                     className="font-mono-code text-[11.5px] font-bold"
-                    style={{ color: active ? 'var(--accent)' : 'var(--ink)' }}
+                    style={{ color: active ? activeFg : 'var(--ink)' }}
                   >
                     {item.code}
                   </span>
                 )}
                 <span
-                  className="truncate text-[13px] font-medium"
-                  style={{ color: active ? 'var(--accent)' : 'var(--ink)' }}
+                  className={`truncate text-[13px] ${isDanger ? 'font-bold' : 'font-medium'}`}
+                  style={{ color: active ? activeFg : isDanger ? 'var(--st-red-fg)' : 'var(--ink)' }}
                 >
                   {orgName}
                 </span>
@@ -144,8 +151,12 @@ export const Sidebar: React.FC = () => {
           <span
             className="font-mono-code shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums"
             style={{
-              background: active ? 'var(--surface)' : 'var(--surface-2)',
-              color: active ? 'var(--accent)' : 'var(--ink-3)',
+              background: active
+                ? 'var(--surface)'
+                : isDanger && count > 0
+                ? 'var(--st-red-bg)'
+                : 'var(--surface-2)',
+              color: active ? activeFg : isDanger && count > 0 ? 'var(--st-red-fg)' : 'var(--ink-3)',
             }}
           >
             {count.toLocaleString()}

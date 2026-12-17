@@ -65,10 +65,18 @@ export const CancelledTreeView: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-[18px] font-bold tracking-tight" style={{ color: 'var(--ink)' }}>
-            Cancelled (Not Recreated) — Org → Account → PO Tree
-          </h2>
-          <p className="text-[12.5px]" style={{ color: 'var(--ink-3)' }}>
+          <div className="flex items-center gap-2.5">
+            <h2
+              className="text-[20px] font-bold tracking-tight"
+              style={{ color: 'var(--st-red-fg)' }}
+            >
+              Cancelled
+            </h2>
+            <span className="st-pill st-red !text-[11px]">
+              Org → Account → PO Tree
+            </span>
+          </div>
+          <p className="mt-0.5 text-[12.5px]" style={{ color: 'var(--ink-3)' }}>
             Compares cancelled/withdrawn/rejected POs against all loaded live orders on the same ship (−15 to +240 days) by Title, Line Items, and Part/Maker Ref.
           </p>
         </div>
@@ -76,7 +84,7 @@ export const CancelledTreeView: React.FC = () => {
         <button
           type="button"
           onClick={() => exportCancelledToExcel(analysis, buildCancelledTree(analysis.notRedone, structure))}
-          className="no-print inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-[12.5px] font-semibold"
+          className="no-print studio-btn-3d inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-[12.5px] font-semibold"
           style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--ink)' }}
         >
           <Download className="h-3.5 w-3.5" />
@@ -89,16 +97,21 @@ export const CancelledTreeView: React.FC = () => {
         <button
           type="button"
           onClick={() => setMode('notRedone')}
-          className="studio-panel rounded-2xl p-3.5 text-left"
-          style={{ borderColor: mode === 'notRedone' ? 'var(--st-red-bd)' : 'var(--border)' }}
+          className={`studio-card-3d rounded-2xl p-3.5 text-left ${
+            mode === 'notRedone' ? 'studio-card-active' : ''
+          }`}
+          style={{
+            borderColor: mode === 'notRedone' ? 'var(--st-red-fg)' : 'var(--border)',
+            background: mode === 'notRedone' ? 'var(--st-red-bg)' : undefined,
+          }}
         >
-          <div className="text-[11px] font-bold uppercase" style={{ color: 'var(--ink-3)' }}>
+          <div className="text-[11px] font-bold uppercase" style={{ color: 'var(--st-red-fg)' }}>
             Not Recreated
           </div>
           <div className="font-mono-code mt-1 text-[20px] font-bold tabular-nums" style={{ color: 'var(--st-red-fg)' }}>
             {analysis.counts.notRedone}
           </div>
-          <div className="text-[11.5px]" style={{ color: 'var(--ink-3)' }}>
+          <div className="text-[11.5px]" style={{ color: 'var(--ink-2)' }}>
             {formatShortUsd(analysis.counts.notRedoneUsd)} · incl. {analysis.counts.low} Low certainty
           </div>
         </button>
@@ -106,16 +119,21 @@ export const CancelledTreeView: React.FC = () => {
         <button
           type="button"
           onClick={() => setMode('redone')}
-          className="studio-panel rounded-2xl p-3.5 text-left"
-          style={{ borderColor: mode === 'redone' ? 'var(--st-green-bd)' : 'var(--border)' }}
+          className={`studio-card-3d rounded-2xl p-3.5 text-left ${
+            mode === 'redone' ? 'studio-card-active' : ''
+          }`}
+          style={{
+            borderColor: mode === 'redone' ? 'var(--st-green-fg)' : 'var(--border)',
+            background: mode === 'redone' ? 'var(--st-green-bg)' : undefined,
+          }}
         >
-          <div className="text-[11px] font-bold uppercase" style={{ color: 'var(--ink-3)' }}>
+          <div className="text-[11px] font-bold uppercase" style={{ color: 'var(--st-green-fg)' }}>
             Recreated (Matched)
           </div>
           <div className="font-mono-code mt-1 text-[20px] font-bold tabular-nums" style={{ color: 'var(--st-green-fg)' }}>
             {analysis.counts.redone}
           </div>
-          <div className="text-[11.5px]" style={{ color: 'var(--ink-3)' }}>
+          <div className="text-[11.5px]" style={{ color: 'var(--ink-2)' }}>
             {formatShortUsd(analysis.counts.redoneUsd)} · {analysis.counts.high} High, {analysis.counts.medium} Medium
           </div>
         </button>
@@ -123,8 +141,13 @@ export const CancelledTreeView: React.FC = () => {
         <button
           type="button"
           onClick={() => setMode('all')}
-          className="studio-panel rounded-2xl p-3.5 text-left"
-          style={{ borderColor: mode === 'all' ? 'var(--accent-border)' : 'var(--border)' }}
+          className={`studio-card-3d rounded-2xl p-3.5 text-left ${
+            mode === 'all' ? 'studio-card-active' : ''
+          }`}
+          style={{
+            borderColor: mode === 'all' ? 'var(--accent)' : 'var(--border)',
+            background: mode === 'all' ? 'var(--accent-soft)' : undefined,
+          }}
         >
           <div className="text-[11px] font-bold uppercase" style={{ color: 'var(--ink-3)' }}>
             All Cancelled in Scope
@@ -132,7 +155,7 @@ export const CancelledTreeView: React.FC = () => {
           <div className="font-mono-code mt-1 text-[20px] font-bold tabular-nums" style={{ color: 'var(--ink)' }}>
             {analysis.counts.total}
           </div>
-          <div className="text-[11.5px]" style={{ color: 'var(--ink-3)' }}>
+          <div className="text-[11.5px]" style={{ color: 'var(--ink-2)' }}>
             {formatShortUsd(analysis.counts.notRedoneUsd + analysis.counts.redoneUsd)} total
           </div>
         </button>
@@ -151,12 +174,11 @@ export const CancelledTreeView: React.FC = () => {
 
       {/* Controls */}
       <div
-        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-2.5"
-        style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+        className="studio-panel flex flex-wrap items-center justify-between gap-2 rounded-xl p-2.5"
       >
         <div
-          className="flex h-9 min-w-[220px] flex-1 items-center gap-2 rounded-lg border px-2.5"
-          style={{ background: 'var(--canvas)', borderColor: 'var(--border)' }}
+          className="studio-inset flex h-9 min-w-[220px] flex-1 items-center gap-2 rounded-lg border px-2.5"
+          style={{ borderColor: 'var(--border)' }}
         >
           <Search className="h-4 w-4 shrink-0" style={{ color: 'var(--ink-3)' }} />
           <input
@@ -251,10 +273,18 @@ export const CancelledTreeView: React.FC = () => {
                           </span>
                         </button>
 
-                        {/* Level 3: PO Table */}
+                        {/* Level 3: PO Table — table-fixed + identical colgroup so every Org & Account aligns vertically */}
                         {aOpen && (
                           <div className="overflow-x-auto">
-                            <table className="w-full border-collapse text-[12px]">
+                            <table className="w-full min-w-[960px] table-fixed border-collapse text-[12px]">
+                              <colgroup>
+                                <col style={{ width: '132px' }} />
+                                <col style={{ width: '154px' }} />
+                                <col />
+                                <col style={{ width: '98px' }} />
+                                <col style={{ width: '268px' }} />
+                                <col style={{ width: '116px' }} />
+                              </colgroup>
                               <thead>
                                 <tr style={{ borderBottom: '1px solid var(--border)', color: 'var(--ink-3)' }}>
                                   <th className="px-4 py-1.5 text-left font-semibold">Ship</th>
@@ -282,48 +312,55 @@ export const CancelledTreeView: React.FC = () => {
                                             isSelfOpen ? null : { poKey: item.po.key, view: 'self' }
                                           )
                                         }
-                                        className="cursor-pointer border-t transition-colors hover:bg-black/[0.025] dark:hover:bg-white/[0.03]"
+                                        className={`cursor-pointer border-t transition-colors hover:bg-black/[0.025] dark:hover:bg-white/[0.03] ${
+                                          isRowOpen ? 'studio-focus-block' : ''
+                                        }`}
                                         style={{
                                           borderColor: 'var(--border)',
                                           background: isRowOpen ? 'var(--accent-soft)' : undefined,
                                         }}
                                       >
-                                        <td className="px-4 py-2 font-medium" style={{ color: 'var(--ink)' }}>
-                                          <span className="inline-flex items-center gap-1.5">
+                                        <td className="overflow-hidden px-4 py-2 font-medium" style={{ color: 'var(--ink)' }}>
+                                          <span className="flex items-center gap-1.5 truncate">
                                             {isRowOpen ? (
                                               <ChevronDown className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
                                             ) : (
                                               <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-60" />
                                             )}
-                                            {shipName(item.po.vessel)}
+                                            <span className="truncate">{shipName(item.po.vessel)}</span>
                                           </span>
                                         </td>
-                                        <td className="px-2 py-2 font-mono-code">
-                                          <div className="font-semibold" style={{ color: 'var(--ink)' }}>
+                                        <td className="overflow-hidden px-2 py-2 font-mono-code">
+                                          <div className="truncate font-semibold" style={{ color: 'var(--ink)' }} title={item.po.po}>
                                             {item.po.po}
                                           </div>
                                           {item.po.amos && (
-                                            <div className="text-[11px]" style={{ color: 'var(--ink-3)' }}>
+                                            <div className="truncate text-[11px]" style={{ color: 'var(--ink-3)' }} title={item.po.amos}>
                                               {item.po.amos}
                                             </div>
                                           )}
                                         </td>
-                                        <td className="max-w-[340px] px-2 py-2">
-                                          <div className="truncate font-medium" style={{ color: 'var(--ink)' }}>
+                                        <td className="overflow-hidden px-2 py-2">
+                                          <div className="truncate font-medium" style={{ color: 'var(--ink)' }} title={item.po.title}>
                                             {item.po.title}
                                           </div>
-                                          <div className="truncate text-[11px]" style={{ color: 'var(--ink-3)' }}>
+                                          <div className="truncate text-[11px]" style={{ color: 'var(--ink-3)' }} title={item.po.supplier}>
                                             {item.po.supplier}
                                           </div>
                                         </td>
-                                        <td className="px-2 py-2 font-mono-code tabular-nums" style={{ color: 'var(--ink-2)' }}>
+                                        <td className="overflow-hidden px-2 py-2 font-mono-code whitespace-nowrap tabular-nums" style={{ color: 'var(--ink-2)' }}>
                                           {formatDateShort(item.po.date)}
                                         </td>
-                                        <td className="px-2 py-2">
+                                        <td className="overflow-hidden px-2 py-2">
                                           <div className="flex flex-wrap items-center gap-1.5">
-                                            <span className={`st-pill ${certaintyBadge(item.certainty)} !text-[10.5px]`}>
-                                              {item.certaintyLabel}
-                                              {item.match ? ` ${item.match.score}%` : ''}
+                                            <span
+                                              className={`st-pill ${certaintyBadge(item.certainty)} !px-2 !py-0.5 !text-[10.5px]`}
+                                              title={`${item.certaintyLabel}${item.match ? ` ${item.match.score}%` : ''}`}
+                                            >
+                                              <span className="st-pill-text">
+                                                {item.certaintyLabel}
+                                                {item.match ? ` ${item.match.score}%` : ''}
+                                              </span>
                                             </span>
                                             {item.match && (
                                               <button
@@ -345,17 +382,17 @@ export const CancelledTreeView: React.FC = () => {
                                             )}
                                           </div>
                                           {item.match?.by && (
-                                            <div className="mt-0.5 text-[10.5px]" style={{ color: 'var(--ink-3)' }}>
+                                            <div className="mt-0.5 truncate text-[10.5px]" style={{ color: 'var(--ink-3)' }} title={item.match.by}>
                                               {item.match.by}
                                             </div>
                                           )}
                                         </td>
-                                        <td className="px-4 py-2 text-right font-mono-code font-bold tabular-nums" style={{ color: 'var(--ink)' }}>
+                                        <td className="overflow-hidden px-4 py-2 text-right font-mono-code font-bold whitespace-nowrap tabular-nums" style={{ color: 'var(--ink)' }}>
                                           {formatUsd(item.val)}
                                         </td>
                                       </tr>
                                       {isSelfOpen && (
-                                        <tr>
+                                        <tr className="studio-focus-block">
                                           <td colSpan={6} className="p-0">
                                             <PoDetailPanel
                                               po={item.po}
@@ -365,7 +402,7 @@ export const CancelledTreeView: React.FC = () => {
                                         </tr>
                                       )}
                                       {isRepOpen && item.match && (
-                                        <tr>
+                                        <tr className="studio-focus-block">
                                           <td colSpan={6} className="p-0">
                                             <PoDetailPanel
                                               po={item.match.rep}

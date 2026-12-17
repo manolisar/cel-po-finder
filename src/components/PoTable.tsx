@@ -29,7 +29,7 @@ interface PoTableProps {
 }
 
 const GRID_COLS =
-  '26px 32px 92px 128px 128px minmax(220px, 1.8fr) minmax(140px, 1fr) 115px 138px 86px 104px';
+  '26px 32px 90px 126px 126px minmax(210px, 1.8fr) minmax(136px, 1fr) 112px 164px 86px 104px';
 
 export const PoTable: React.FC<PoTableProps> = ({ items, crossOrgActive }) => {
   const {
@@ -159,11 +159,10 @@ export const PoTable: React.FC<PoTableProps> = ({ items, crossOrgActive }) => {
 
   return (
     <div
-      className="overflow-hidden rounded-xl border"
-      style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+      className="studio-panel overflow-hidden rounded-xl"
     >
       <div className="overflow-x-auto">
-        <div className="min-w-[1080px]">
+        <div className="min-w-[1100px]">
           {/* Sticky Header */}
           <div
             className="grid items-center border-b px-3 py-2"
@@ -245,7 +244,7 @@ export const PoTable: React.FC<PoTableProps> = ({ items, crossOrgActive }) => {
                       transform: `translateY(${vRow.start}px)`,
                       borderColor: 'var(--border)',
                     }}
-                    className="border-b"
+                    className={`border-b ${isExpanded ? 'studio-focus-block' : ''}`}
                   >
                     {/* Summary Row */}
                     <div
@@ -408,9 +407,12 @@ export const PoTable: React.FC<PoTableProps> = ({ items, crossOrgActive }) => {
                       </div>
 
                       {/* Status Pill */}
-                      <div className="min-w-0 pr-2">
-                        <span className={`st-pill st-${tone} max-w-full truncate`}>
-                          {formatStatus(r.status)}
+                      <div className="flex min-w-0 items-center overflow-hidden pr-2">
+                        <span
+                          className={`st-pill st-${tone}`}
+                          title={formatStatus(r.status)}
+                        >
+                          <span className="st-pill-text">{formatStatus(r.status)}</span>
                         </span>
                       </div>
 
