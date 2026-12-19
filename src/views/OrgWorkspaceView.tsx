@@ -1,29 +1,35 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AlertTriangle,
   BarChart3,
   ChevronDown,
   ChevronRight,
+  Columns3,
   Download,
   FolderKanban,
-  Globe,
   List,
   Rows3,
   Search,
   Table2,
 } from 'lucide-react';
-import { usePoStore } from '../store/usePoStore';
+import { usePoStore, type OptionalColumnKey } from '../store/usePoStore';
 import { filterAndSortPos, scopeRows } from '../engines/searchFilter';
 import { computeOrgDashboard, computeSpendLedger, type LedgerMode } from '../engines/spendLedger';
 import { computeCapexByProject } from '../engines/capexEngine';
-import { exportCapexToExcel, exportSpendLedgerToExcel } from '../engines/excelExport';
+import {
+  exportCapexToExcel,
+  exportPosToExcel,
+  exportSpendLedgerToExcel,
+  resolveExportRows,
+} from '../engines/excelExport';
 import { AccountPicker, type AccountOption } from '../components/AccountPicker';
 import { PoTable } from '../components/PoTable';
 import {
+  STATUS_PENDING_GROUP,
   accountDescription,
   formatShortUsd,
   formatStatus,
   formatUsd,
+  isPendingStatus,
   monthLabel,
   naturalOfAccount,
   shipName,
@@ -32,7 +38,7 @@ import type { OrderAreaKey, PoSubFilter, WorkspaceSubTab } from '../types/po';
 
 interface OrgWorkspaceViewProps {
   area: OrderAreaKey;
-  onFilteredPosChange: (keys: string[]) => void;
+  onRegisterExporter?: (fn: (() => void) | null) => void;
 }
 
 const SUB_FILTERS: Array<{ key: PoSubFilter; label: string }> = [
@@ -44,9 +50,18 @@ const SUB_FILTERS: Array<{ key: PoSubFilter; label: string }> = [
   { key: 'void', label: 'Cancelled' },
 ];
 
+const OPTIONAL_COLUMNS: Array<{ key: OptionalColumnKey; label: string }> = [
+  { key: 'ship', label: 'Ship' },
+  { key: 'amos', label: 'AMOS #' },
+  { key: 'supplier', label: 'Supplier' },
+  { key: 'account', label: 'Account' },
+  { key: 'status', label: 'Status' },
+  { key: 'date', label: 'Date' },
+];
+
 export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
   area,
-  onFilteredPosChange,
+  onRegisterExporter,
 }) => {
   const {
     rows,
@@ -58,8 +73,6 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
     setSubFilter,
     query,
     setQuery,
-    globalSearch,
-    setGlobalSearch,
     searchScope,
     setSearchScope,
     selectedAccounts,
@@ -70,8 +83,6 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
     setOwner,
     amosStatus,
     setAmosStatus,
-    lateOnly,
-    setLateOnly,
     drill,
     sort,
     density,
@@ -79,6 +90,10 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
     structure,
     focusPo,
     drillToPos,
+    showToast,
+    hiddenColumns,
+    toggleColumn,
+    resetColumns,
   } = usePoStore();
 
   const searchRef = useRef<HTMLInputElement>(null);
@@ -86,6 +101,8 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
   const [statusMenuOpen, setStatusMenuOpen] = useState(false);
   const statusMenuRef = useRef<HTMLDivElement>(null);
+  const [colsMenuOpen, setColsMenuOpen] = useState(false);
+  const colsMenuRef = useRef<HTMLDivElement>(null);
 
   // Keyboard "/" focuses search from anywhere
   useEffect(() => {
@@ -112,6 +129,17 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
     return () => document.removeEventListener('mousedown', onDown);
   }, [statusMenuOpen]);
 
+  useEffect(() => {
+    if (!colsMenuOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (colsMenuRef.current && !colsMenuRef.current.contains(e.target as Node)) {
+        setColsMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [colsMenuOpen]);
+
   // Filtered POs
   const filteredResult = useMemo(
     () =>
@@ -121,13 +149,11 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
         ships: selectedShips,
         range: dateRange,
         query,
-        globalSearch,
         searchScope,
         selectedAccounts,
         selectedStatuses,
         owner,
         amosStatus,
-        lateOnly,
         drill,
         sort,
       }),
@@ -138,34 +164,27 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
       selectedShips,
       dateRange,
       query,
-      globalSearch,
       searchScope,
       selectedAccounts,
       selectedStatuses,
       owner,
       amosStatus,
-      lateOnly,
       drill,
       sort,
     ]
   );
-
-  useEffect(() => {
-    const keys = filteredResult.items.map((x) => x.po.key);
-    onFilteredPosChange(keys);
-  }, [filteredResult.items, onFilteredPosChange]);
 
   // Filter dropdown options derived from scoped area rows
   const filterOptions = useMemo(() => {
     const scoped = scopeRows(rows, selectedShips, dateRange);
     const inArea = scoped.filter((r) => !r.amosOnly && (r.area[area]?.codes.length || 0) > 0);
     const acctCounts = new Map<string, number>();
-    const statuses = new Set<string>();
+    const statusSet = new Set<string>();
     const owners = new Set<string>();
     const amosStatuses = new Set<string>();
 
     for (const r of inArea) {
-      statuses.add(r.status);
+      statusSet.add(r.status);
       if (r.owner) owners.add(r.owner);
       if (r.amosStatus) amosStatuses.add(r.amosStatus);
       const nats = new Set((r.area[area]?.codes || []).map(naturalOfAccount).filter(Boolean));
@@ -180,9 +199,12 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
         count,
       }));
 
+    const statuses = [...statusSet].sort();
     return {
       accounts,
-      statuses: [...statuses].sort(),
+      statuses,
+      pendingStatuses: statuses.filter(isPendingStatus),
+      otherStatuses: statuses.filter((st) => !isPendingStatus(st)),
       owners: [...owners].sort(),
       amosStatuses: [...amosStatuses].sort(),
       subCounts: {
@@ -191,7 +213,7 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
         services: inArea.filter((r) => r.service.length > 0 && !r.isVoid).length,
         amoscheck: inArea.filter((r) => r.amosDiff.length > 0).length,
         amosmissing: scoped.filter((r) => r.amosOnly).length,
-        void: inArea.filter((r) => (r.area[area]?.void || 0) !== 0).length,
+        void: inArea.filter((r) => r.isVoid || (r.area[area]?.void || 0) !== 0).length,
       },
     };
   }, [rows, selectedShips, dateRange, area, structure]);
@@ -220,7 +242,31 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
     [workspaceTab, area, rows, selectedShips, dateRange]
   );
 
+  const handleExportCurrentView = useCallback(() => {
+    if (workspaceTab === 'ledger' && ledger) {
+      exportSpendLedgerToExcel(ledger, `CEL_Spend_Ledger_${area}.xlsx`);
+      return;
+    }
+    if (workspaceTab === 'capex' && capex) {
+      exportCapexToExcel(capex);
+      return;
+    }
+    const keys = filteredResult.items.map((x) => x.po.key);
+    const list = resolveExportRows(rows, keys);
+    if (!list.length) {
+      showToast('No orders match the current view to export');
+      return;
+    }
+    exportPosToExcel(list, structure, `CEL_PO_Finder_${area}.xlsx`);
+  }, [workspaceTab, ledger, capex, filteredResult.items, rows, structure, area, showToast]);
+
+  useEffect(() => {
+    onRegisterExporter?.(handleExportCurrentView);
+    return () => onRegisterExporter?.(null);
+  }, [onRegisterExporter, handleExportCurrentView]);
+
   const areaTitle = useMemo(() => {
+    if (area === 'o90') return '90 · Environmental Offloads';
     if (area === 'capital') return 'CapEx — Capital & Projects';
     if (area === 'others') return 'Other Orgs';
     const code = area.slice(1);
@@ -247,23 +293,37 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
   );
 
   return (
-    <div className="space-y-3">
-      {/* Workspace Header + Segmented Sub-Tab Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-[18px] font-bold tracking-tight" style={{ color: 'var(--ink)' }}>
+    <div
+      className={
+        workspaceTab === 'orders'
+          ? 'flex min-h-0 flex-1 flex-col gap-1.5'
+          : 'space-y-2.5'
+      }
+    >
+      {/* Workspace Header + Inline Count + Segmented Sub-Tab Switcher (single row) */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+          <h2 className="text-[16.5px] font-bold tracking-tight" style={{ color: 'var(--ink)' }}>
             {areaTitle}
           </h2>
+          {workspaceTab === 'orders' && (
+            <span
+              className="text-[12.5px] font-medium tabular-nums"
+              style={{ color: 'var(--ink-2)' }}
+            >
+              {filteredResult.items.length.toLocaleString()}{' '}
+              {filteredResult.items.length === 1 ? 'order' : 'orders'} ·{' '}
+              {formatUsd(totalShownUsd)}
+            </span>
+          )}
           {filteredResult.crossOrgActive && workspaceTab === 'orders' && (
-            <p className="text-[12px] font-medium" style={{ color: 'var(--accent)' }}>
-              Showing matches across all orgs & disciplines — org badges mark each order&apos;s home view
-            </p>
+            <span className="text-[12px] font-medium" style={{ color: 'var(--accent)' }}>
+              All orgs
+            </span>
           )}
         </div>
 
-        <div
-          className="no-print studio-inset inline-flex rounded-xl p-1"
-        >
+        <div className="no-print studio-inset inline-flex rounded-xl p-0.5">
           {tabs.map((t) => {
             const Icon = t.icon;
             const active = workspaceTab === t.key;
@@ -272,12 +332,12 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
                 key={t.key}
                 type="button"
                 onClick={() => setWorkspaceTab(t.key)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12.5px] font-semibold transition-all ${
-                  active ? 'studio-tab-active' : ''
+                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[12px] font-medium transition-colors ${
+                  active ? 'studio-tab-active font-semibold' : ''
                 }`}
                 style={{
                   background: active ? undefined : 'transparent',
-                  color: active ? 'var(--ink)' : 'var(--ink-3)',
+                  color: active ? undefined : 'var(--ink-3)',
                 }}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -290,10 +350,10 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
 
       {/* ==================== TAB 1: PURCHASE ORDERS ==================== */}
       {workspaceTab === 'orders' && (
-        <div className="space-y-2.5">
+        <div className="flex min-h-0 flex-1 flex-col gap-1.5">
           {/* Sub-filter pills + density toggle */}
-          <div className="no-print flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1.5">
+          <div className="no-print flex shrink-0 flex-wrap items-center justify-between gap-1.5">
+            <div className="flex flex-wrap items-center gap-1">
               {SUB_FILTERS.map((sf) => {
                 const active = subFilter === sf.key;
                 const count = filterOptions.subCounts[sf.key];
@@ -302,9 +362,9 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
                     key={sf.key}
                     type="button"
                     onClick={() => setSubFilter(sf.key)}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold ${
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-medium ${
                       active ? 'studio-pill-active' : 'studio-pill-btn'
-                    }`}
+                    } ${!active && count === 0 ? 'opacity-55 hover:opacity-90' : ''}`}
                   >
                     <span
                       style={
@@ -316,7 +376,7 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
                       {sf.label}
                     </span>
                     <span
-                      className="font-mono-code rounded-full px-1.5 py-0.2 text-[10.5px] font-bold tabular-nums"
+                      className="rounded-full px-1.5 py-0.2 text-[11px] font-medium tabular-nums"
                       style={{
                         background: active
                           ? 'rgba(255, 255, 255, 0.16)'
@@ -335,111 +395,80 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
               })}
             </div>
 
-            <div className="flex items-center gap-2">
-              <span className="font-mono-code text-[12px] font-semibold tabular-nums" style={{ color: 'var(--ink-2)' }}>
-                {filteredResult.items.length.toLocaleString()} orders · {formatUsd(totalShownUsd)}
-              </span>
-              <div
-                className="studio-inset inline-flex rounded-lg p-0.5"
-                title="Row density"
+            <div
+              className="studio-inset inline-flex rounded-lg p-0.5"
+              title="Row density"
+            >
+              <button
+                type="button"
+                onClick={() => setDensity('comfortable')}
+                className={`rounded-lg px-2 py-0.5 text-[11.5px] font-medium transition-colors ${
+                  density === 'comfortable' ? 'studio-tab-active font-semibold' : ''
+                }`}
+                style={{
+                  background: density === 'comfortable' ? undefined : 'transparent',
+                  color: density === 'comfortable' ? undefined : 'var(--ink-3)',
+                }}
               >
-                <button
-                  type="button"
-                  onClick={() => setDensity('comfortable')}
-                  className={`rounded-md px-2 py-1 text-[11.5px] font-semibold transition-all ${
-                    density === 'comfortable' ? 'studio-tab-active' : ''
-                  }`}
-                  style={{
-                    background: density === 'comfortable' ? undefined : 'transparent',
-                    color: density === 'comfortable' ? 'var(--ink)' : 'var(--ink-3)',
-                  }}
-                >
-                  Comfortable
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDensity('compact')}
-                  className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-semibold transition-all ${
-                    density === 'compact' ? 'studio-tab-active' : ''
-                  }`}
-                  style={{
-                    background: density === 'compact' ? undefined : 'transparent',
-                    color: density === 'compact' ? 'var(--ink)' : 'var(--ink-3)',
-                  }}
-                >
-                  <Rows3 className="h-3 w-3" />
-                  Compact
-                </button>
-              </div>
+                Comfortable
+              </button>
+              <button
+                type="button"
+                onClick={() => setDensity('compact')}
+                className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11.5px] font-medium transition-colors ${
+                  density === 'compact' ? 'studio-tab-active font-semibold' : ''
+                }`}
+                style={{
+                  background: density === 'compact' ? undefined : 'transparent',
+                  color: density === 'compact' ? undefined : 'var(--ink-3)',
+                }}
+              >
+                <Rows3 className="h-3 w-3" />
+                Compact
+              </button>
             </div>
           </div>
 
-          {/* Uniform 36px Toolbar */}
-          <div
-            className="no-print studio-panel flex flex-wrap items-center gap-2 rounded-xl p-2.5"
-          >
-            {/* Global Search Box */}
+          {/* Compact 32px Toolbar */}
+          <div className="no-print studio-panel flex shrink-0 flex-wrap items-center gap-1.5 rounded-xl p-1.5">
+            {/* Org-Scoped Table Search Box — elevated focal control (D17) */}
             <div
-              className="studio-inset flex h-9 min-w-[240px] flex-1 items-center gap-2 rounded-lg border px-2.5"
-              style={{ borderColor: 'var(--border)' }}
+              className="studio-inset flex h-8 min-w-[200px] flex-1 items-center gap-2 rounded-lg border px-2.5"
+              style={{ background: 'var(--surface)', borderColor: 'var(--border-strong)' }}
             >
-              <Search className="h-4 w-4 shrink-0" style={{ color: 'var(--ink-3)' }} />
+              <Search className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
               <input
                 ref={searchRef}
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={
-                  globalSearch
-                    ? 'Search all orgs: PO #, AMOS #, title, supplier, part #… (/)'
+                  filteredResult.crossOrgActive
+                    ? 'Filter these cross-org results: PO #, AMOS #, title, supplier… (/)'
                     : 'Search this org: PO #, AMOS #, title, supplier, part #… (/)'
                 }
-                className="w-full bg-transparent text-[13px] outline-none"
+                className="w-full bg-transparent text-[12.5px] outline-none"
                 style={{ color: 'var(--ink)' }}
               />
-              {/* All orgs / This org toggle pill */}
-              <div
-                className="inline-flex shrink-0 rounded-md p-0.5 text-[11px] font-semibold"
-                style={{ background: 'var(--surface-2)' }}
-              >
-                <button
-                  type="button"
-                  onClick={() => setGlobalSearch(true)}
-                  className="inline-flex items-center gap-1 rounded px-2 py-0.5"
-                  style={{
-                    background: globalSearch ? 'var(--accent)' : 'transparent',
-                    color: globalSearch ? '#fff' : 'var(--ink-3)',
-                  }}
-                  title="Search across all orgs & disciplines"
-                >
-                  <Globe className="h-3 w-3" />
-                  All orgs
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setGlobalSearch(false)}
-                  className="rounded px-2 py-0.5"
-                  style={{
-                    background: !globalSearch ? 'var(--surface)' : 'transparent',
-                    color: !globalSearch ? 'var(--ink)' : 'var(--ink-3)',
-                  }}
-                >
-                  This org
-                </button>
-              </div>
             </div>
 
             {/* Search In */}
-            <select
-              aria-label="Search scope"
-              value={searchScope}
-              onChange={(e) => setSearchScope(e.target.value as 'all' | 'items')}
-              className="h-9 rounded-lg border px-2.5 text-[12.5px] font-medium outline-none"
-              style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--ink)' }}
-            >
-              <option value="all">PO + lines</option>
-              <option value="items">Line items only</option>
-            </select>
+            <div className="relative">
+              <select
+                aria-label="Search scope"
+                value={searchScope}
+                onChange={(e) => setSearchScope(e.target.value as 'all' | 'items')}
+                className="studio-select h-8 rounded-lg border px-2.5 text-[12px] font-medium"
+                style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--ink)' }}
+              >
+                <option value="all">PO + lines</option>
+                <option value="items">Line items only</option>
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute top-1/2 right-2 h-3.5 w-3.5 -translate-y-1/2 opacity-70"
+                style={{ color: 'var(--ink-2)' }}
+              />
+            </div>
 
             {/* Excel-style Multi-select Account Picker */}
             <AccountPicker
@@ -448,115 +477,306 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
               onChange={setSelectedAccounts}
             />
 
-            {/* Multi-select Oracle Status */}
-            <div className="relative" ref={statusMenuRef}>
+            {/* Multi-select Oracle Status with All Pending group */}
+            {(() => {
+              const hasPendingSentinel = selectedStatuses.includes(STATUS_PENDING_GROUP);
+              const pendingList = filterOptions.pendingStatuses;
+              const otherList = filterOptions.otherStatuses;
+              const effectiveSet = new Set<string>();
+              if (hasPendingSentinel) {
+                for (const st of pendingList) effectiveSet.add(st);
+              }
+              for (const st of selectedStatuses) {
+                if (st !== STATUS_PENDING_GROUP) effectiveSet.add(st);
+              }
+
+              const isAllPendingExact =
+                hasPendingSentinel ||
+                (pendingList.length > 0 &&
+                  effectiveSet.size === pendingList.length &&
+                  pendingList.every((st) => effectiveSet.has(st)));
+              const allPendingChecked =
+                hasPendingSentinel ||
+                (pendingList.length > 0 && pendingList.every((st) => effectiveSet.has(st)));
+              const somePendingChecked =
+                !allPendingChecked && pendingList.some((st) => effectiveSet.has(st));
+
+              const normalizeNext = (nextSet: Set<string>) => {
+                if (nextSet.size === 0 || nextSet.size === filterOptions.statuses.length) {
+                  setSelectedStatuses([]);
+                  return;
+                }
+                if (
+                  pendingList.length > 0 &&
+                  nextSet.size === pendingList.length &&
+                  pendingList.every((st) => nextSet.has(st))
+                ) {
+                  setSelectedStatuses([STATUS_PENDING_GROUP]);
+                  return;
+                }
+                setSelectedStatuses([...nextSet]);
+              };
+
+              const toggleOneStatus = (st: string) => {
+                const next = new Set(effectiveSet);
+                if (next.has(st)) next.delete(st);
+                else next.add(st);
+                normalizeNext(next);
+              };
+
+              const togglePendingGroup = () => {
+                const next = new Set(effectiveSet);
+                if (allPendingChecked) {
+                  for (const st of pendingList) next.delete(st);
+                  normalizeNext(next);
+                } else {
+                  if (next.size === 0) {
+                    setSelectedStatuses([STATUS_PENDING_GROUP]);
+                    return;
+                  }
+                  for (const st of pendingList) next.add(st);
+                  normalizeNext(next);
+                }
+              };
+
+              const statusBtnLabel =
+                selectedStatuses.length === 0
+                  ? 'All statuses'
+                  : isAllPendingExact
+                  ? 'All pending'
+                  : effectiveSet.size === 1
+                  ? formatStatus([...effectiveSet][0])
+                  : `${effectiveSet.size} statuses`;
+
+              return (
+                <div className="relative" ref={statusMenuRef}>
+                  <button
+                    type="button"
+                    aria-expanded={statusMenuOpen}
+                    onClick={() => setStatusMenuOpen((v) => !v)}
+                    className="flex h-8 min-w-[128px] items-center justify-between gap-2 rounded-lg border px-2.5 text-[12px] font-medium transition-colors"
+                    style={{
+                      background: selectedStatuses.length ? 'var(--pill-active-bg)' : 'var(--surface)',
+                      borderColor: selectedStatuses.length ? 'var(--pill-active-bd)' : 'var(--border)',
+                      color: selectedStatuses.length ? '#FFFFFF' : 'var(--ink)',
+                    }}
+                  >
+                    <span className="truncate">{statusBtnLabel}</span>
+                    <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-75" />
+                  </button>
+                  {statusMenuOpen && (
+                    <div className="studio-popover absolute left-0 z-40 mt-1.5 w-68 rounded-xl p-2">
+                      <div className="mb-1.5 flex items-center justify-between px-1.5 text-[12px]">
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedStatuses([STATUS_PENDING_GROUP])}
+                            className="font-semibold hover:underline"
+                            style={{ color: 'var(--accent)' }}
+                          >
+                            All pending
+                          </button>
+                          <span style={{ color: 'var(--border-strong)' }}>·</span>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedStatuses([])}
+                            className="font-medium hover:underline"
+                            style={{ color: 'var(--ink-2)' }}
+                          >
+                            All statuses
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="max-h-64 space-y-0.5 overflow-y-auto">
+                        {/* Pending Group */}
+                        <label
+                          className="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-[12px] font-semibold hover:bg-black/5 dark:hover:bg-white/5"
+                          style={{ background: 'var(--canvas)', color: 'var(--ink)' }}
+                        >
+                          <span className="flex items-center gap-2">
+                            <input
+                              type="checkbox"
+                              checked={allPendingChecked}
+                              ref={(el) => {
+                                if (el) el.indeterminate = somePendingChecked;
+                              }}
+                              onChange={togglePendingGroup}
+                            />
+                            <span>All pending</span>
+                          </span>
+                          <span className="text-[11px] font-normal tabular-nums" style={{ color: 'var(--ink-3)' }}>
+                            {pendingList.length}
+                          </span>
+                        </label>
+
+                        <div className="space-y-0.5 pl-3">
+                          {pendingList.map((st) => {
+                            const active = hasPendingSentinel || effectiveSet.has(st);
+                            return (
+                              <label
+                                key={st}
+                                className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-[12px] hover:bg-black/5 dark:hover:bg-white/5"
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={active}
+                                  onChange={() => toggleOneStatus(st)}
+                                />
+                                <span style={{ color: 'var(--ink)' }}>{formatStatus(st)}</span>
+                              </label>
+                            );
+                          })}
+                          {pendingList.length === 0 && (
+                            <div className="px-2 py-1 text-[11px]" style={{ color: 'var(--ink-3)' }}>
+                              No pending statuses in this org
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Closed & Cancelled Group */}
+                        {otherList.length > 0 && (
+                          <div className="mt-1.5 border-t pt-1.5" style={{ borderColor: 'var(--border)' }}>
+                            <div
+                              className="px-2 pb-1 text-[11px] font-semibold tracking-wider uppercase"
+                              style={{ color: 'var(--ink-3)' }}
+                            >
+                              Closed &amp; cancelled
+                            </div>
+                            {otherList.map((st) => {
+                              const active = effectiveSet.has(st);
+                              return (
+                                <label
+                                  key={st}
+                                  className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-[12px] hover:bg-black/5 dark:hover:bg-white/5"
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={active}
+                                    onChange={() => toggleOneStatus(st)}
+                                  />
+                                  <span style={{ color: 'var(--ink-2)' }}>{formatStatus(st)}</span>
+                                </label>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+
+            {/* Order Owner */}
+            <div className="relative">
+              <select
+                aria-label="Order owner"
+                value={owner}
+                onChange={(e) => setOwner(e.target.value)}
+                className="studio-select h-8 max-w-[160px] rounded-lg border px-2.5 text-[12px] font-medium"
+                style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--ink)' }}
+              >
+                <option value="">All owners</option>
+                {filterOptions.owners.map((o) => (
+                  <option key={o} value={o}>
+                    {o}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute top-1/2 right-2 h-3.5 w-3.5 -translate-y-1/2 opacity-70"
+                style={{ color: 'var(--ink-2)' }}
+              />
+            </div>
+
+            {/* AMOS Status */}
+            {filterOptions.amosStatuses.length > 0 && (
+              <div className="relative">
+                <select
+                  aria-label="AMOS status"
+                  value={amosStatus}
+                  onChange={(e) => setAmosStatus(e.target.value)}
+                  className="studio-select h-8 max-w-[155px] rounded-lg border px-2.5 text-[12px] font-medium"
+                  style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--ink)' }}
+                >
+                  <option value="">All AMOS status</option>
+                  <option value="__none">No AMOS match</option>
+                  {filterOptions.amosStatuses.map((st) => (
+                    <option key={st} value={st}>
+                      {st}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute top-1/2 right-2 h-3.5 w-3.5 -translate-y-1/2 opacity-70"
+                  style={{ color: 'var(--ink-2)' }}
+                />
+              </div>
+            )}
+
+            {/* Column Visibility Popover (PO, Title & USD pinned) */}
+            <div className="relative" ref={colsMenuRef}>
               <button
                 type="button"
-                onClick={() => setStatusMenuOpen((v) => !v)}
-                className="flex h-9 min-w-[132px] items-center justify-between gap-2 rounded-lg border px-2.5 text-[12.5px] font-medium"
+                aria-label="Toggle table columns"
+                aria-expanded={colsMenuOpen}
+                onClick={() => setColsMenuOpen((v) => !v)}
+                className="flex h-8 items-center gap-1.5 rounded-lg border px-2 text-[12px] font-medium transition-colors"
                 style={{
-                  background: selectedStatuses.length ? 'var(--accent-soft)' : 'var(--surface)',
-                  borderColor: selectedStatuses.length ? 'var(--accent-border)' : 'var(--border)',
-                  color: selectedStatuses.length ? 'var(--accent)' : 'var(--ink)',
+                  background: hiddenColumns.length ? 'var(--accent-soft)' : 'var(--surface)',
+                  borderColor: hiddenColumns.length ? 'var(--accent-border)' : 'var(--border)',
+                  color: hiddenColumns.length ? 'var(--accent)' : 'var(--ink-2)',
                 }}
+                title="Show or hide optional columns (Oracle PO, Title & USD stay pinned)"
               >
-                <span className="truncate">
-                  {selectedStatuses.length === 0
-                    ? 'All statuses'
-                    : selectedStatuses.length === 1
-                    ? formatStatus(selectedStatuses[0])
-                    : `${selectedStatuses.length} statuses`}
-                </span>
-                <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-70" />
+                <Columns3 className="h-3.5 w-3.5" />
+                <span className="hidden xl:inline">Columns</span>
               </button>
-              {statusMenuOpen && (
-                <div className="studio-popover absolute left-0 z-40 mt-1.5 w-60 rounded-xl p-2">
-                  <div className="mb-1 flex justify-between px-1.5 text-[11.5px]">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedStatuses([])}
-                      className="font-semibold hover:underline"
-                      style={{ color: 'var(--accent)' }}
-                    >
-                      All statuses
-                    </button>
+              {colsMenuOpen && (
+                <div className="studio-popover absolute right-0 z-40 mt-1.5 w-48 rounded-xl p-2 text-[12px]">
+                  <div className="mb-1 flex items-center justify-between px-1.5">
+                    <span className="font-semibold" style={{ color: 'var(--ink)' }}>
+                      Columns
+                    </span>
+                    {hiddenColumns.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={resetColumns}
+                        className="text-[11px] font-semibold hover:underline"
+                        style={{ color: 'var(--accent)' }}
+                      >
+                        Reset
+                      </button>
+                    )}
                   </div>
-                  <div className="max-h-56 space-y-0.5 overflow-y-auto">
-                    {filterOptions.statuses.map((st) => {
-                      const active = selectedStatuses.includes(st);
+                  <div className="space-y-0.5">
+                    {OPTIONAL_COLUMNS.map((col) => {
+                      const visible = !hiddenColumns.includes(col.key);
                       return (
                         <label
-                          key={st}
-                          className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-[12px] hover:bg-black/5 dark:hover:bg-white/5"
+                          key={col.key}
+                          className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 hover:bg-black/5 dark:hover:bg-white/5"
                         >
                           <input
                             type="checkbox"
-                            checked={active}
-                            onChange={() => {
-                              const next = active
-                                ? selectedStatuses.filter((x) => x !== st)
-                                : [...selectedStatuses, st];
-                              setSelectedStatuses(next);
-                            }}
+                            checked={visible}
+                            onChange={() => toggleColumn(col.key)}
                           />
-                          <span style={{ color: 'var(--ink)' }}>{formatStatus(st)}</span>
+                          <span style={{ color: 'var(--ink)' }}>{col.label}</span>
                         </label>
                       );
                     })}
                   </div>
+                  <div
+                    className="mt-1.5 border-t px-1.5 pt-1.5 text-[11px]"
+                    style={{ borderColor: 'var(--border)', color: 'var(--ink-3)' }}
+                  >
+                    Pinned: Oracle PO, Title, USD
+                  </div>
                 </div>
               )}
             </div>
-
-            {/* Order Owner */}
-            <select
-              aria-label="Order owner"
-              value={owner}
-              onChange={(e) => setOwner(e.target.value)}
-              className="h-9 max-w-[170px] rounded-lg border px-2.5 text-[12.5px] font-medium outline-none"
-              style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--ink)' }}
-            >
-              <option value="">All owners</option>
-              {filterOptions.owners.map((o) => (
-                <option key={o} value={o}>
-                  {o}
-                </option>
-              ))}
-            </select>
-
-            {/* AMOS Status */}
-            {filterOptions.amosStatuses.length > 0 && (
-              <select
-                aria-label="AMOS status"
-                value={amosStatus}
-                onChange={(e) => setAmosStatus(e.target.value)}
-                className="h-9 max-w-[160px] rounded-lg border px-2.5 text-[12.5px] font-medium outline-none"
-                style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--ink)' }}
-              >
-                <option value="">All AMOS status</option>
-                <option value="__none">No AMOS match</option>
-                {filterOptions.amosStatuses.map((st) => (
-                  <option key={st} value={st}>
-                    {st}
-                  </option>
-                ))}
-              </select>
-            )}
-
-            {/* Past Due Toggle */}
-            <button
-              type="button"
-              onClick={() => setLateOnly(!lateOnly)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-[12.5px] font-semibold transition-colors"
-              style={{
-                background: lateOnly ? 'var(--st-amber-bg)' : 'var(--surface)',
-                borderColor: lateOnly ? 'var(--st-amber-bd)' : 'var(--border)',
-                color: lateOnly ? 'var(--st-amber-fg)' : 'var(--ink-2)',
-              }}
-            >
-              <AlertTriangle className="h-3.5 w-3.5" />
-              Past due
-            </button>
           </div>
 
           <PoTable
@@ -575,33 +795,42 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
               label="Total Active Spend"
               value={formatShortUsd(dashboard.totalLiveUsd)}
               sub={`${dashboard.livePoCount} POs · avg ${formatShortUsd(dashboard.avgPoUsd)}`}
-              onClick={() => setWorkspaceTab('orders')}
+              onClick={() => drillToPos(area, null, 'main')}
             />
             <KpiCard
               label="Open / Approved"
               value={formatShortUsd(dashboard.openUsd)}
               sub={`${dashboard.openPoCount} orders`}
-              tone="blue"
               onClick={() =>
-                drillToPos(area, { label: 'Open / Approved POs' })
+                drillToPos(
+                  area,
+                  { label: 'Open / Approved POs', poKeys: dashboard.openPoKeys },
+                  'main'
+                )
               }
             />
             <KpiCard
               label="Closed / Received"
               value={formatShortUsd(dashboard.closedUsd)}
               sub={`${dashboard.closedPoCount} orders`}
-              tone="green"
               onClick={() =>
-                drillToPos(area, { label: 'Closed / Received' })
+                drillToPos(
+                  area,
+                  { label: 'Closed / Received', poKeys: dashboard.closedPoKeys },
+                  'main'
+                )
               }
             />
             <KpiCard
               label="Open Requisitions"
               value={formatShortUsd(dashboard.reqUsd)}
               sub={`${dashboard.reqCount} reqs`}
-              tone="violet"
               onClick={() =>
-                drillToPos(area, { label: 'Open Requisitions' })
+                drillToPos(
+                  area,
+                  { label: 'Open Requisitions', poKeys: dashboard.reqPoKeys },
+                  'main'
+                )
               }
             />
             <KpiCard
@@ -609,33 +838,27 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
               value={String(dashboard.pastDueCount)}
               sub={formatShortUsd(dashboard.pastDueUsd)}
               tone="amber"
-              onClick={() => {
-                setSubFilter('late');
-                setWorkspaceTab('orders');
-              }}
+              onClick={() => drillToPos(area, null, 'late')}
             />
             <KpiCard
               label="Cancelled"
               value={String(dashboard.cancelledCount)}
               sub={formatShortUsd(dashboard.cancelledUsd)}
               tone="red"
-              onClick={() => {
-                setSubFilter('void');
-                setWorkspaceTab('orders');
-              }}
+              onClick={() => drillToPos(area, null, 'void')}
             />
           </div>
 
           {/* What Drives the Spend + Top 6 Largest POs */}
           <div className="grid gap-4 lg:grid-cols-2">
-            <div className="studio-panel rounded-2xl p-4">
-              <h3 className="text-[14px] font-bold" style={{ color: 'var(--ink)' }}>
+            <div className="studio-panel rounded-xl p-4">
+              <h3 className="text-[14px] font-semibold" style={{ color: 'var(--ink)' }}>
                 What drives the spend
               </h3>
               <ul className="mt-2.5 space-y-1.5 text-[13px]" style={{ color: 'var(--ink-2)' }}>
                 {dashboard.narrative.map((line, i) => (
                   <li key={i} className="flex gap-2">
-                    <span className="text-blue-500">•</span>
+                    <span style={{ color: 'var(--accent)' }}>•</span>
                     <span>{line}</span>
                   </li>
                 ))}
@@ -647,41 +870,54 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
               {/* Monthly Spend Bars */}
               {dashboard.byMonth.length > 0 && (
                 <div className="mt-5">
-                  <div className="mb-2 text-[11.5px] font-bold tracking-wider uppercase" style={{ color: 'var(--ink-3)' }}>
+                  <div className="mb-2 text-[11px] font-semibold tracking-wider uppercase" style={{ color: 'var(--ink-3)' }}>
                     Monthly PO Spend
                   </div>
-                  <div className="flex h-36 items-end gap-1.5 overflow-x-auto pb-1">
+                  <div className="flex h-40 items-end gap-1 overflow-x-auto pb-1">
                     {(() => {
                       const maxM = Math.max(...dashboard.byMonth.map((m) => m.usd), 1);
+                      const years = new Set(dashboard.byMonth.map((m) => m.month.slice(0, 4)));
+                      const singleYear = years.size === 1;
+                      const needScroll = dashboard.byMonth.length > 12;
                       return dashboard.byMonth.map((m) => {
                         const pct = Math.max(4, Math.round((m.usd / maxM) * 100));
+                        const fullLabel = monthLabel(m.month);
+                        const shortLabel = singleYear ? fullLabel.split(' ')[0] : fullLabel;
                         return (
                           <button
                             key={m.month}
                             type="button"
                             onClick={() =>
                               drillToPos(area, {
-                                label: `Month ${monthLabel(m.month)}`,
+                                label: `Month ${fullLabel}`,
                                 month: m.month,
                               })
                             }
-                            className="group flex min-w-[44px] flex-1 flex-col items-center gap-1"
-                            title={`${monthLabel(m.month)}: ${formatUsd(m.usd)} (${m.pos} POs)`}
+                            className={`group flex flex-1 flex-col items-center gap-1 ${
+                              needScroll ? 'min-w-[38px]' : 'min-w-0'
+                            }`}
+                            title={`${fullLabel}: ${formatUsd(m.usd)} (${m.pos} ${m.pos === 1 ? 'PO' : 'POs'})`}
                           >
-                            <span className="font-mono-code text-[10px] font-semibold opacity-0 transition-opacity group-hover:opacity-100" style={{ color: 'var(--ink-2)' }}>
+                            <span
+                              className="max-w-full truncate text-[11px] font-medium tabular-nums transition-colors group-hover:opacity-100"
+                              style={{ color: 'var(--ink-2)' }}
+                            >
                               {formatShortUsd(m.usd)}
                             </span>
-                            <div className="flex h-24 w-full items-end">
+                            <div className="flex h-24 w-full items-end px-0.5">
                               <div
-                                className="w-full rounded-t-md transition-all group-hover:opacity-85"
+                                className="w-full rounded-t-md transition-opacity group-hover:opacity-80"
                                 style={{
                                   height: `${pct}%`,
                                   background: 'var(--accent)',
                                 }}
                               />
                             </div>
-                            <span className="font-mono-code text-[10px]" style={{ color: 'var(--ink-3)' }}>
-                              {monthLabel(m.month)}
+                            <span
+                              className="truncate text-[11px] tabular-nums"
+                              style={{ color: 'var(--ink-3)' }}
+                            >
+                              {shortLabel}
                             </span>
                           </button>
                         );
@@ -693,11 +929,11 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
             </div>
 
             {/* Top 6 Largest POs */}
-            <div className="studio-panel rounded-2xl p-4">
-              <h3 className="text-[14px] font-bold" style={{ color: 'var(--ink)' }}>
+            <div className="studio-panel rounded-xl p-4">
+              <h3 className="text-[14px] font-semibold" style={{ color: 'var(--ink)' }}>
                 Top 6 largest orders
               </h3>
-              <div className="mt-2.5 divide-y" style={{ borderColor: 'var(--border)' }}>
+              <div className="studio-divide-y mt-2.5">
                 {dashboard.top6Pos.map((r) => (
                   <button
                     key={r.key}
@@ -778,7 +1014,7 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
       {workspaceTab === 'ledger' && ledger && (
         <div className="space-y-3">
           <div className="no-print flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex rounded-lg p-0.5" style={{ background: 'var(--surface-2)' }}>
+            <div className="studio-inset inline-flex rounded-xl p-0.5">
               {([
                 ['months', 'Months'],
                 ['ships', 'Ships'],
@@ -788,10 +1024,12 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
                   key={m}
                   type="button"
                   onClick={() => setLedgerMode(m)}
-                  className="rounded-md px-3 py-1 text-[12px] font-semibold"
+                  className={`rounded-lg px-3 py-1 text-[12px] font-medium transition-colors ${
+                    ledgerMode === m ? 'studio-tab-active font-semibold' : ''
+                  }`}
                   style={{
-                    background: ledgerMode === m ? 'var(--surface)' : 'transparent',
-                    color: ledgerMode === m ? 'var(--ink)' : 'var(--ink-3)',
+                    background: ledgerMode === m ? undefined : 'transparent',
+                    color: ledgerMode === m ? undefined : 'var(--ink-3)',
                   }}
                 >
                   {label}
@@ -814,18 +1052,33 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
             className="overflow-x-auto rounded-xl border"
             style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
           >
-            <table className="w-full border-collapse text-[12px]">
+            <table className="w-full border-separate border-spacing-0 text-[12px]">
               <thead>
-                <tr style={{ background: 'var(--surface-2)', borderBottom: '1px solid var(--border)' }}>
-                  <th className="sticky left-0 z-10 min-w-[260px] px-3 py-2 text-left font-bold" style={{ background: 'var(--surface-2)', color: 'var(--ink-2)' }}>
+                <tr style={{ background: 'var(--surface-2)' }}>
+                  <th
+                    className="sticky left-0 z-20 min-w-[260px] border-r border-b px-3 py-2 text-left font-bold"
+                    style={{ background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--ink-2)' }}
+                  >
                     Account / RCG Group
                   </th>
                   {ledger.columns.map((c) => (
-                    <th key={c.key} className="min-w-[84px] px-2.5 py-2 text-right font-mono-code font-bold" style={{ color: 'var(--ink-2)' }}>
+                    <th
+                      key={c.key}
+                      className="min-w-[84px] border-b px-2.5 py-2 text-right font-mono-code font-bold"
+                      style={{ background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--ink-2)' }}
+                    >
                       {c.label}
                     </th>
                   ))}
-                  <th className="sticky right-0 z-10 min-w-[100px] px-3 py-2 text-right font-mono-code font-bold" style={{ background: 'var(--surface-2)', color: 'var(--ink)' }}>
+                  <th
+                    className="sticky right-0 z-20 min-w-[100px] border-b border-l px-3 py-2 text-right font-mono-code font-bold"
+                    style={{
+                      background: 'var(--surface-2)',
+                      borderColor: 'var(--border)',
+                      color: 'var(--ink)',
+                      boxShadow: '-4px 0 8px -4px rgba(15, 37, 68, 0.12)',
+                    }}
+                  >
                     Total
                   </th>
                 </tr>
@@ -837,12 +1090,15 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
                     <React.Fragment key={g.name}>
                       <tr
                         className="cursor-pointer font-bold"
-                        style={{ background: 'var(--canvas)', borderTop: '1px solid var(--border)' }}
+                        style={{ background: 'var(--canvas)' }}
                         onClick={() =>
                           setCollapsedGroups((prev) => ({ ...prev, [g.name]: !prev[g.name] }))
                         }
                       >
-                        <td className="sticky left-0 z-10 px-3 py-2" style={{ background: 'var(--canvas)', color: 'var(--ink)' }}>
+                        <td
+                          className="sticky left-0 z-10 border-t border-r px-3 py-2"
+                          style={{ background: 'var(--canvas)', borderColor: 'var(--border)', color: 'var(--ink)' }}
+                        >
                           <span className="inline-flex items-center gap-1.5">
                             {collapsed ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
                             {g.name}
@@ -854,12 +1110,24 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
                         {ledger.columns.map((c) => {
                           const cell = g.colTotals[c.key];
                           return (
-                            <td key={c.key} className="px-2.5 py-2 text-right font-mono-code tabular-nums" style={{ color: 'var(--ink-2)' }}>
+                            <td
+                              key={c.key}
+                              className="border-t px-2.5 py-2 text-right font-mono-code tabular-nums"
+                              style={{ borderColor: 'var(--border)', color: 'var(--ink-2)' }}
+                            >
                               {cell ? formatShortUsd(cell.usd) : '—'}
                             </td>
                           );
                         })}
-                        <td className="sticky right-0 z-10 px-3 py-2 text-right font-mono-code tabular-nums" style={{ background: 'var(--canvas)', color: 'var(--ink)' }}>
+                        <td
+                          className="sticky right-0 z-10 border-t border-l px-3 py-2 text-right font-mono-code tabular-nums"
+                          style={{
+                            background: 'var(--canvas)',
+                            borderColor: 'var(--border)',
+                            color: 'var(--ink)',
+                            boxShadow: '-4px 0 8px -4px rgba(15, 37, 68, 0.12)',
+                          }}
+                        >
                           {formatUsd(g.totalUsd)}
                         </td>
                       </tr>
@@ -868,12 +1136,11 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
                         g.rows.map((r) => (
                           <tr
                             key={r.nat}
-                            className="border-t transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.02]"
-                            style={{ borderColor: 'var(--border)' }}
+                            className="transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.02]"
                           >
                             <td
-                              className="sticky left-0 z-10 px-3 py-1.5"
-                              style={{ background: 'var(--surface)' }}
+                              className="sticky left-0 z-10 border-t border-r px-3 py-1.5"
+                              style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
                             >
                               <button
                                 type="button"
@@ -903,8 +1170,9 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
                               return (
                                 <td
                                   key={c.key}
-                                  className="px-2.5 py-1.5 text-right font-mono-code tabular-nums"
+                                  className="border-t px-2.5 py-1.5 text-right font-mono-code tabular-nums"
                                   style={{
+                                    borderColor: 'var(--border)',
                                     background: intensity
                                       ? `rgba(13, 110, 253, ${intensity.toFixed(3)})`
                                       : undefined,
@@ -921,7 +1189,7 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
                                       }
                                       className="hover:underline"
                                       style={{ color: 'var(--ink)' }}
-                                      title={`${formatUsd(cell.usd)} (${cell.pos} POs)`}
+                                      title={`${formatUsd(cell.usd)} (${cell.pos} ${cell.pos === 1 ? 'PO' : 'POs'})`}
                                     >
                                       {formatShortUsd(cell.usd)}
                                     </button>
@@ -932,8 +1200,13 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
                               );
                             })}
                             <td
-                              className="sticky right-0 z-10 px-3 py-1.5 text-right font-mono-code font-semibold tabular-nums"
-                              style={{ background: 'var(--surface)', color: 'var(--ink)' }}
+                              className="sticky right-0 z-10 border-t border-l px-3 py-1.5 text-right font-mono-code font-semibold tabular-nums"
+                              style={{
+                                background: 'var(--surface)',
+                                borderColor: 'var(--border)',
+                                color: 'var(--ink)',
+                                boxShadow: '-4px 0 8px -4px rgba(15, 37, 68, 0.12)',
+                              }}
                             >
                               {formatUsd(r.totalUsd)}
                             </td>
@@ -944,19 +1217,34 @@ export const OrgWorkspaceView: React.FC<OrgWorkspaceViewProps> = ({
                 })}
               </tbody>
               <tfoot>
-                <tr className="border-t-2 font-bold" style={{ borderColor: 'var(--border-strong)', background: 'var(--surface-2)' }}>
-                  <td className="sticky left-0 z-10 px-3 py-2" style={{ background: 'var(--surface-2)', color: 'var(--ink)' }}>
-                    Grand Total ({ledger.grandTotalPos} POs)
+                <tr className="font-bold" style={{ background: 'var(--surface-2)' }}>
+                  <td
+                    className="sticky left-0 z-10 border-t-2 border-r px-3 py-2"
+                    style={{ background: 'var(--surface-2)', borderColor: 'var(--border-strong)', color: 'var(--ink)' }}
+                  >
+                    Grand Total ({ledger.grandTotalPos} {ledger.grandTotalPos === 1 ? 'PO' : 'POs'})
                   </td>
                   {ledger.columns.map((c) => {
                     const cell = ledger.grandColTotals[c.key];
                     return (
-                      <td key={c.key} className="px-2.5 py-2 text-right font-mono-code tabular-nums" style={{ color: 'var(--ink)' }}>
+                      <td
+                        key={c.key}
+                        className="border-t-2 px-2.5 py-2 text-right font-mono-code tabular-nums"
+                        style={{ borderColor: 'var(--border-strong)', color: 'var(--ink)' }}
+                      >
                         {cell ? formatShortUsd(cell.usd) : '—'}
                       </td>
                     );
                   })}
-                  <td className="sticky right-0 z-10 px-3 py-2 text-right font-mono-code tabular-nums" style={{ background: 'var(--surface-2)', color: 'var(--ink)' }}>
+                  <td
+                    className="sticky right-0 z-10 border-t-2 border-l px-3 py-2 text-right font-mono-code tabular-nums"
+                    style={{
+                      background: 'var(--surface-2)',
+                      borderColor: 'var(--border-strong)',
+                      color: 'var(--ink)',
+                      boxShadow: '-4px 0 8px -4px rgba(15, 37, 68, 0.12)',
+                    }}
+                  >
                     {formatUsd(ledger.grandTotalUsd)}
                   </td>
                 </tr>
@@ -1114,18 +1402,18 @@ const KpiCard: React.FC<{
   <button
     type="button"
     onClick={onClick}
-    className="studio-card-3d flex flex-col items-start rounded-2xl p-3.5 text-left"
+    className="studio-card-3d flex flex-col items-start rounded-xl p-3.5 text-left"
   >
-    <span className="text-[11px] font-bold tracking-wide uppercase" style={{ color: 'var(--ink-3)' }}>
+    <span className="text-[11px] font-semibold tracking-wide uppercase" style={{ color: 'var(--ink-3)' }}>
       {label}
     </span>
     <span
-      className="font-mono-code mt-1 text-[20px] font-bold tabular-nums"
+      className="mt-1 text-[20px] font-bold tabular-nums"
       style={{ color: tone ? `var(--st-${tone}-fg)` : 'var(--ink)' }}
     >
       {value}
     </span>
-    <span className="mt-0.5 text-[11.5px]" style={{ color: 'var(--ink-3)' }}>
+    <span className="mt-0.5 text-[12px]" style={{ color: 'var(--ink-3)' }}>
       {sub}
     </span>
   </button>
@@ -1138,8 +1426,8 @@ const RankedCard: React.FC<{
 }> = ({ title, items, onPick }) => {
   const max = Math.max(...items.map((x) => x.usd), 1);
   return (
-    <div className="studio-panel rounded-2xl p-4">
-      <h3 className="text-[13.5px] font-bold" style={{ color: 'var(--ink)' }}>
+    <div className="studio-panel rounded-xl p-4">
+      <h3 className="text-[13.5px] font-semibold" style={{ color: 'var(--ink)' }}>
         {title}
       </h3>
       <div className="mt-2.5 space-y-2">
@@ -1159,7 +1447,7 @@ const RankedCard: React.FC<{
                   </span>
                 )}
               </span>
-              <span className="font-mono-code shrink-0 font-semibold tabular-nums" style={{ color: 'var(--ink-2)' }}>
+              <span className="shrink-0 font-semibold tabular-nums" style={{ color: 'var(--ink-2)' }}>
                 {formatShortUsd(it.usd)} ({it.pos})
               </span>
             </div>

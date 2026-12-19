@@ -2,6 +2,7 @@ import type { AccountStructure } from '../types/account';
 import type { DateRange, PoRecord } from '../types/po';
 import {
   accountDescription,
+  ENV_OFFLOAD_ACCOUNT,
   MARINE_OPS_ORGS,
   naturalOfAccount,
   orgOfAccount,
@@ -168,14 +169,21 @@ function cancelledValueOf(r: PoRecord): number {
 function primaryOrgOf(r: PoRecord): string {
   const counts = new Map<string, number>();
   let hasCap = false;
+  let hasEnvOffload = false;
   for (const it of r.items) {
     const org = orgOfAccount(it.a);
     const nat = naturalOfAccount(it.a);
+    if (nat === ENV_OFFLOAD_ACCOUNT) {
+      hasEnvOffload = true;
+      counts.set('90', (counts.get('90') || 0) + Math.abs(it.usd || 1));
+      continue;
+    }
     if ((MARINE_OPS_ORGS as readonly string[]).includes(org) && (/^16/.test(nat) || Boolean(it.pj))) {
       hasCap = true;
     }
     if (org) counts.set(org, (counts.get(org) || 0) + Math.abs(it.usd || 1));
   }
+  if (hasEnvOffload && counts.size === 1) return '90';
   if (hasCap) return 'capital';
   let best = '';
   let bestW = -1;
@@ -185,7 +193,7 @@ function primaryOrgOf(r: PoRecord): string {
       best = k;
     }
   }
-  if ((MARINE_OPS_ORGS as readonly string[]).includes(best)) return best;
+  if (best === '90' || (MARINE_OPS_ORGS as readonly string[]).includes(best)) return best;
   return best || 'others';
 }
 
@@ -463,6 +471,7 @@ export function buildCancelledTree(
   const orgMap = new Map<string, CancelledOrgGroup>();
 
   const labelFor = (orgKey: string): { code: string; name: string } => {
+    if (orgKey === '90') return { code: '90', name: 'Environmental Offloads' };
     if (orgKey === 'capital') return { code: 'CapEx', name: 'Capital / Projects' };
     if (orgKey === 'others') return { code: 'Others', name: 'Other orgs' };
     const info = structure.orgs[orgKey];

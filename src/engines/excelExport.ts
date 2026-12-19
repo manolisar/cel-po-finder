@@ -11,6 +11,21 @@ function downloadWorkbook(wb: XLSX.WorkBook, filename: string): void {
   XLSX.writeFile(wb, filename);
 }
 
+/**
+ * Resolves the exact rows to export for a filtered PO view.
+ * Unlike a truthy-length fallback, an empty `filteredKeys` array returns `[]`
+ * so a 0-match filter never silently exports the entire dataset.
+ */
+export function resolveExportRows(
+  rows: PoRecord[],
+  filteredKeys: string[] | null
+): PoRecord[] {
+  if (filteredKeys === null) return rows;
+  if (filteredKeys.length === 0) return [];
+  const keySet = new Set(filteredKeys);
+  return rows.filter((r) => keySet.has(r.key));
+}
+
 export function exportPosToExcel(
   pos: PoRecord[],
   structure: AccountStructure,

@@ -6,7 +6,14 @@ import type {
   PoSubFilter,
   SortSpec,
 } from '../types/po';
-import { formatStatus, naturalOfAccount, shipName, todayIso } from '../parsers/helpers';
+import {
+  STATUS_PENDING_GROUP,
+  formatStatus,
+  isPendingStatus,
+  naturalOfAccount,
+  shipName,
+  todayIso,
+} from '../parsers/helpers';
 
 export interface SearchFilterState {
   area: OrderAreaKey;
@@ -14,13 +21,11 @@ export interface SearchFilterState {
   ships: string[];
   range: DateRange;
   query: string;
-  globalSearch: boolean;
   searchScope: 'all' | 'items';
   selectedAccounts: string[]; // empty = all
   selectedStatuses: string[]; // empty = all
   owner: string;
   amosStatus: string;
-  lateOnly: boolean;
   drill: DrillFilter | null;
   sort: SortSpec;
 }
@@ -82,7 +87,9 @@ export function filterByAreaAndSubFilter(
       );
     case 'void':
       return nonAmosOnly.filter(
-        (r) => (r.area[area]?.codes.length || 0) > 0 && (r.area[area]?.void || 0) !== 0
+        (r) =>
+          (r.area[area]?.codes.length || 0) > 0 &&
+          (r.isVoid || (r.area[area]?.void || 0) !== 0)
       );
     default:
       return nonAmosOnly;
@@ -104,9 +111,7 @@ export function filterAndSortPos(
   state: SearchFilterState
 ): { items: FilteredPoRow[]; baseCount: number; crossOrgActive: boolean } {
   const scoped = scopeRows(allRows, state.ships, state.range);
-  const crossOrgActive = Boolean(
-    (state.query.trim() && state.globalSearch) || state.drill?.crossOrg
-  );
+  const crossOrgActive = Boolean(state.drill?.crossOrg);
 
   let base: PoRecord[];
   if (crossOrgActive) {
@@ -117,7 +122,9 @@ export function filterAndSortPos(
 
   const drillKeySet = state.drill?.poKeys ? new Set(state.drill.poKeys) : null;
   const acctSet = state.selectedAccounts.length ? new Set(state.selectedAccounts) : null;
-  const statusSet = state.selectedStatuses.length ? new Set(state.selectedStatuses) : null;
+  const hasPendingGroup = state.selectedStatuses.includes(STATUS_PENDING_GROUP);
+  const explicitStatuses = state.selectedStatuses.filter((s) => s !== STATUS_PENDING_GROUP);
+  const statusSet = explicitStatuses.length ? new Set(explicitStatuses) : null;
   const tokens = state.query
     .trim()
     .toLowerCase()
@@ -139,10 +146,6 @@ export function filterAndSortPos(
       if (!hasAcct) continue;
     }
 
-    if (state.lateOnly) {
-      const late = crossOrgActive ? r.lateAny : r.late[state.area] || r.lateAny;
-      if (!late) continue;
-    }
     if (state.owner && r.owner !== state.owner) continue;
     if (state.amosStatus) {
       if (state.amosStatus === '__none') {
@@ -151,7 +154,11 @@ export function filterAndSortPos(
         continue;
       }
     }
-    if (statusSet && !statusSet.has(r.status)) continue;
+    if (state.selectedStatuses.length) {
+      const matchPending = hasPendingGroup && isPendingStatus(r.status);
+      const matchExplicit = statusSet ? statusSet.has(r.status) : false;
+      if (!matchPending && !matchExplicit) continue;
+    }
 
     if (tokens.length) {
       if (state.searchScope === 'items') {
@@ -168,7 +175,8 @@ export function filterAndSortPos(
     } else if (state.subFilter === 'late') {
       codes = [];
     } else if (state.subFilter === 'void') {
-      codes = (r.area[state.area]?.codes || []).filter((c) => (r.accts[c]?.[1] || 0) !== 0);
+      const voidCodes = (r.area[state.area]?.codes || []).filter((c) => (r.accts[c]?.[1] || 0) !== 0);
+      codes = voidCodes.length ? voidCodes : r.area[state.area]?.codes || [];
     } else {
       codes = r.area[state.area]?.codes || [];
     }
@@ -180,7 +188,13 @@ export function filterAndSortPos(
 
     if (acctSet && !nats.some((n) => acctSet.has(n))) continue;
 
-    const amount = r.isVoid ? r.void : r.live;
+    const areaSummary = !crossOrgActive ? r.area[state.area] : undefined;
+    const amount =
+      state.subFilter === 'void' && !crossOrgActive
+        ? Math.abs(areaSummary?.void ?? r.void)
+        : r.isVoid
+        ? Math.abs(areaSummary?.void ?? r.void)
+        : areaSummary?.live ?? r.live;
     out.push({
       po: r,
       primaryNat: nats[0] || '',

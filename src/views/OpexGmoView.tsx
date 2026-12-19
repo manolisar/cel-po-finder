@@ -1,11 +1,15 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Download, TrendingDown, TrendingUp } from 'lucide-react';
 import { usePoStore } from '../store/usePoStore';
 import { computeOpexGmo, computeOpexStage } from '../engines/opexGmo';
 import { exportOpexGmoToExcel } from '../engines/excelExport';
 import { formatPct, formatShortUsd, formatUsd } from '../parsers/helpers';
 
-export const OpexGmoView: React.FC = () => {
+interface OpexGmoViewProps {
+  onRegisterExporter?: (fn: (() => void) | null) => void;
+}
+
+export const OpexGmoView: React.FC<OpexGmoViewProps> = ({ onRegisterExporter }) => {
   const { rows, selectedShips, dateRange, structure, drillToPos } = usePoStore();
   const [stageBy, setStageBy] = useState<'month' | 'quarter'>('month');
 
@@ -13,6 +17,11 @@ export const OpexGmoView: React.FC = () => {
     () => computeOpexGmo(rows, selectedShips, dateRange, structure),
     [rows, selectedShips, dateRange, structure]
   );
+
+  useEffect(() => {
+    onRegisterExporter?.(() => exportOpexGmoToExcel(rollup));
+    return () => onRegisterExporter?.(null);
+  }, [onRegisterExporter, rollup]);
 
   const stage = useMemo(
     () => computeOpexStage(rows, selectedShips, dateRange, structure, stageBy),
@@ -53,15 +62,15 @@ export const OpexGmoView: React.FC = () => {
         <button
           type="button"
           onClick={() => drillCross('GMO Total', [...rollup.gmoPos])}
-          className="studio-card-3d rounded-2xl p-4 text-left"
+          className="studio-card-3d rounded-xl p-4 text-left"
         >
-          <div className="text-[11px] font-bold uppercase" style={{ color: 'var(--ink-3)' }}>
+          <div className="text-[11px] font-semibold uppercase" style={{ color: 'var(--ink-3)' }}>
             GMO OpEx
           </div>
-          <div className="font-mono-code mt-1 text-[22px] font-bold tabular-nums" style={{ color: 'var(--accent)' }}>
+          <div className="mt-1 text-[22px] font-bold tabular-nums" style={{ color: 'var(--ink)' }}>
             {formatShortUsd(rollup.gmoUsd)}
           </div>
-          <div className="mt-0.5 text-[11.5px]" style={{ color: 'var(--ink-3)' }}>
+          <div className="mt-0.5 text-[12px]" style={{ color: 'var(--ink-3)' }}>
             {rollup.gmoPos.size} POs · {formatPct(rollup.gmoUsd, rollup.totalUsd)} of OpEx
           </div>
         </button>
@@ -69,15 +78,15 @@ export const OpexGmoView: React.FC = () => {
         <button
           type="button"
           onClick={() => drillCross('Hotel Technical (3033)', [...rollup.htPos])}
-          className="studio-card-3d rounded-2xl p-4 text-left"
+          className="studio-card-3d rounded-xl p-4 text-left"
         >
-          <div className="text-[11px] font-bold uppercase" style={{ color: 'var(--ink-3)' }}>
+          <div className="text-[11px] font-semibold uppercase" style={{ color: 'var(--ink-3)' }}>
             Hotel Technical
           </div>
-          <div className="font-mono-code mt-1 text-[22px] font-bold tabular-nums" style={{ color: 'var(--st-blue-fg)' }}>
+          <div className="mt-1 text-[22px] font-bold tabular-nums" style={{ color: 'var(--ink)' }}>
             {formatShortUsd(rollup.htUsd)}
           </div>
-          <div className="mt-0.5 text-[11.5px]" style={{ color: 'var(--ink-3)' }}>
+          <div className="mt-0.5 text-[12px]" style={{ color: 'var(--ink-3)' }}>
             {rollup.htPos.size} POs · 3033 non-refurb
           </div>
         </button>
@@ -85,15 +94,15 @@ export const OpexGmoView: React.FC = () => {
         <button
           type="button"
           onClick={() => drillCross('Marine (5 orgs)', [...rollup.marPos])}
-          className="studio-card-3d rounded-2xl p-4 text-left"
+          className="studio-card-3d rounded-xl p-4 text-left"
         >
-          <div className="text-[11px] font-bold uppercase" style={{ color: 'var(--ink-3)' }}>
+          <div className="text-[11px] font-semibold uppercase" style={{ color: 'var(--ink-3)' }}>
             Marine (5 orgs)
           </div>
-          <div className="font-mono-code mt-1 text-[22px] font-bold tabular-nums" style={{ color: 'var(--st-green-fg)' }}>
+          <div className="mt-1 text-[22px] font-bold tabular-nums" style={{ color: 'var(--ink)' }}>
             {formatShortUsd(rollup.marUsd)}
           </div>
-          <div className="mt-0.5 text-[11.5px]" style={{ color: 'var(--ink-3)' }}>
+          <div className="mt-0.5 text-[12px]" style={{ color: 'var(--ink-3)' }}>
             {rollup.marPos.size} POs · 3017/21/31/36/3213
           </div>
         </button>
@@ -101,15 +110,15 @@ export const OpexGmoView: React.FC = () => {
         <button
           type="button"
           onClick={() => drillCross('Refurbishment', [...rollup.rfPos])}
-          className="studio-card-3d rounded-2xl p-4 text-left"
+          className="studio-card-3d rounded-xl p-4 text-left"
         >
-          <div className="text-[11px] font-bold uppercase" style={{ color: 'var(--ink-3)' }}>
+          <div className="text-[11px] font-semibold uppercase" style={{ color: 'var(--ink-3)' }}>
             Refurbishment
           </div>
-          <div className="font-mono-code mt-1 text-[22px] font-bold tabular-nums" style={{ color: 'var(--st-violet-fg)' }}>
+          <div className="mt-1 text-[22px] font-bold tabular-nums" style={{ color: 'var(--ink)' }}>
             {formatShortUsd(rollup.rfUsd)}
           </div>
-          <div className="mt-0.5 text-[11.5px]" style={{ color: 'var(--ink-3)' }}>
+          <div className="mt-0.5 text-[12px]" style={{ color: 'var(--ink-3)' }}>
             {rollup.rfPos.size} POs · 632xxx & 625113
           </div>
         </button>
@@ -117,21 +126,25 @@ export const OpexGmoView: React.FC = () => {
         <button
           type="button"
           onClick={() => drillCross('Drydock (625xxx)', [...rollup.drydockPos])}
-          className="studio-card-3d rounded-2xl p-4 text-left"
+          className="studio-card-3d rounded-xl p-4 text-left"
         >
-          <div className="text-[11px] font-bold uppercase" style={{ color: 'var(--ink-3)' }}>
+          <div className="text-[11px] font-semibold uppercase" style={{ color: 'var(--ink-3)' }}>
             Drydock Share & 3m Trend
           </div>
-          <div className="font-mono-code mt-1 text-[22px] font-bold tabular-nums" style={{ color: 'var(--ink)' }}>
+          <div className="mt-1 text-[22px] font-bold tabular-nums" style={{ color: 'var(--ink)' }}>
             {formatPct(rollup.drydockUsd, rollup.totalUsd)}
           </div>
-          <div className="mt-0.5 flex items-center gap-1 text-[11.5px]" style={{ color: 'var(--ink-3)' }}>
+          <div className="mt-0.5 flex items-center gap-1 text-[12px]" style={{ color: 'var(--ink-3)' }}>
             <span>{formatShortUsd(rollup.drydockUsd)}</span>
             {rollup.trend3m.deltaPct != null && (
               <span
-                className={`inline-flex items-center gap-0.5 font-semibold ${
-                  rollup.trend3m.deltaPct > 0 ? 'text-amber-600' : 'text-emerald-600'
-                }`}
+                className="inline-flex items-center gap-0.5 font-semibold"
+                style={{
+                  color:
+                    rollup.trend3m.deltaPct > 0
+                      ? 'var(--st-amber-fg)'
+                      : 'var(--st-green-fg)',
+                }}
               >
                 {rollup.trend3m.deltaPct > 0 ? (
                   <TrendingUp className="h-3 w-3" />
@@ -147,10 +160,10 @@ export const OpexGmoView: React.FC = () => {
       </div>
 
       {/* OpEx by Stage Stacked Chart */}
-      <div className="studio-panel rounded-2xl p-4">
+      <div className="studio-panel rounded-xl p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-[14.5px] font-bold" style={{ color: 'var(--ink)' }}>
+            <h3 className="text-[14.5px] font-semibold" style={{ color: 'var(--ink)' }}>
               OpEx by Stage
             </h3>
             <p className="text-[12px]" style={{ color: 'var(--ink-3)' }}>
@@ -159,22 +172,24 @@ export const OpexGmoView: React.FC = () => {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <div className="flex flex-wrap items-center gap-3 text-[11.5px]">
+            <div className="flex flex-wrap items-center gap-3 text-[12px]">
               <LegendDot color="#10B981" label={`Received (${formatShortUsd(stage.totals.rec)})`} />
               <LegendDot color="#3B82F6" label={`ETA arrival (${formatShortUsd(stage.totals.eta)})`} />
               <LegendDot color="#F59E0B" label={`ETA past due (${formatShortUsd(stage.totals.late)})`} />
               <LegendDot color="#8B5CF6" label={`Needed onboard (${formatShortUsd(stage.totals.need)})`} />
             </div>
-            <div className="no-print inline-flex rounded-lg p-0.5" style={{ background: 'var(--surface-2)' }}>
+            <div className="no-print studio-inset inline-flex rounded-xl p-0.5">
               {(['month', 'quarter'] as const).map((m) => (
                 <button
                   key={m}
                   type="button"
                   onClick={() => setStageBy(m)}
-                  className="rounded-md px-2.5 py-1 text-[11.5px] font-semibold capitalize"
+                  className={`rounded-lg px-2.5 py-1 text-[12px] font-medium capitalize transition-colors ${
+                    stageBy === m ? 'studio-tab-active font-semibold' : ''
+                  }`}
                   style={{
-                    background: stageBy === m ? 'var(--surface)' : 'transparent',
-                    color: stageBy === m ? 'var(--ink)' : 'var(--ink-3)',
+                    background: stageBy === m ? undefined : 'transparent',
+                    color: stageBy === m ? undefined : 'var(--ink-3)',
                   }}
                 >
                   {m}
@@ -190,7 +205,7 @@ export const OpexGmoView: React.FC = () => {
             const seg = (v: number) => (b.total > 0 ? `${(v / b.total) * 100}%` : '0%');
             return (
               <div key={b.key} className="flex min-w-[52px] flex-1 flex-col items-center gap-1">
-                <span className="font-mono-code text-[10.5px] font-semibold tabular-nums" style={{ color: 'var(--ink-2)' }}>
+                <span className="text-[11px] font-medium tabular-nums" style={{ color: 'var(--ink-2)' }}>
                   {formatShortUsd(b.total)}
                 </span>
                 <div className="flex h-36 w-full items-end">
@@ -236,7 +251,7 @@ export const OpexGmoView: React.FC = () => {
                     )}
                   </div>
                 </div>
-                <span className="font-mono-code text-[10.5px]" style={{ color: 'var(--ink-3)' }}>
+                <span className="text-[11px] tabular-nums" style={{ color: 'var(--ink-3)' }}>
                   {b.label}
                 </span>
               </div>
@@ -247,11 +262,11 @@ export const OpexGmoView: React.FC = () => {
 
       {/* Ship Ranking + Top Suppliers + Top Requisitioners */}
       <div className="grid gap-4 lg:grid-cols-3">
-        <div className="studio-panel rounded-2xl p-4 lg:col-span-1">
+        <div className="studio-panel rounded-xl p-4 lg:col-span-1">
           <h3 className="text-[14px] font-bold" style={{ color: 'var(--ink)' }}>
             Ship Ranking
           </h3>
-          <div className="mt-2.5 divide-y text-[12.5px]" style={{ borderColor: 'var(--border)' }}>
+          <div className="studio-divide-y mt-2.5 text-[12.5px]">
             {rollup.byShip.map((s) => (
               <button
                 key={s.vessel}
@@ -273,11 +288,11 @@ export const OpexGmoView: React.FC = () => {
           </div>
         </div>
 
-        <div className="studio-panel rounded-2xl p-4">
+        <div className="studio-panel rounded-xl p-4">
           <h3 className="text-[14px] font-bold" style={{ color: 'var(--ink)' }}>
             Top OpEx Suppliers
           </h3>
-          <div className="mt-2.5 divide-y text-[12.5px]" style={{ borderColor: 'var(--border)' }}>
+          <div className="studio-divide-y mt-2.5 text-[12.5px]">
             {rollup.topSuppliers.map((s) => (
               <button
                 key={s.name}
@@ -294,11 +309,11 @@ export const OpexGmoView: React.FC = () => {
           </div>
         </div>
 
-        <div className="studio-panel rounded-2xl p-4">
+        <div className="studio-panel rounded-xl p-4">
           <h3 className="text-[14px] font-bold" style={{ color: 'var(--ink)' }}>
             Top Requisitioners
           </h3>
-          <div className="mt-2.5 divide-y text-[12.5px]" style={{ borderColor: 'var(--border)' }}>
+          <div className="studio-divide-y mt-2.5 text-[12.5px]">
             {rollup.topRequesters.map((s) => (
               <button
                 key={s.name}

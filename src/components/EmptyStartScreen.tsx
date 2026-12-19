@@ -49,14 +49,14 @@ export const EmptyStartScreen: React.FC<EmptyStartScreenProps> = ({ onImportClic
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
-        className="studio-panel rounded-2xl p-8 transition-all"
+        className="studio-panel rounded-xl p-8 transition-colors"
         style={{
           borderColor: dragging ? 'var(--accent)' : 'var(--border)',
           background: dragging ? 'var(--accent-soft)' : 'var(--surface)',
         }}
       >
         <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
-          <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl shadow-md">
+          <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl">
             <img src="./favicon.svg" alt="CEL PO Finder" className="h-14 w-14" />
           </div>
           <div>
@@ -78,8 +78,8 @@ export const EmptyStartScreen: React.FC<EmptyStartScreenProps> = ({ onImportClic
               type="button"
               disabled={loading}
               onClick={() => (folderName ? syncSavedFolder(false) : pickAndSyncFolder())}
-              className="inline-flex h-11 items-center gap-2 rounded-xl px-5 text-[13.5px] font-semibold text-white shadow-xs transition-opacity hover:opacity-92 disabled:opacity-50"
-              style={{ background: 'var(--accent)' }}
+              className="inline-flex h-11 items-center gap-2 rounded-lg px-5 text-[13.5px] font-semibold text-white transition-opacity hover:opacity-92 disabled:opacity-50"
+              style={{ background: 'var(--accent-solid)' }}
             >
               <FolderSync className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
               {loading
@@ -94,10 +94,10 @@ export const EmptyStartScreen: React.FC<EmptyStartScreenProps> = ({ onImportClic
             type="button"
             disabled={loading}
             onClick={onImportClick}
-            className="inline-flex h-11 items-center gap-2 rounded-xl border px-5 text-[13.5px] font-semibold transition-colors"
+            className="inline-flex h-11 items-center gap-2 rounded-lg border px-5 text-[13.5px] font-semibold transition-colors"
             style={{
-              background: canPickFolder ? 'var(--surface)' : 'var(--accent)',
-              borderColor: canPickFolder ? 'var(--border-strong)' : 'var(--accent)',
+              background: canPickFolder ? 'var(--surface)' : 'var(--accent-solid)',
+              borderColor: canPickFolder ? 'var(--border-strong)' : 'var(--accent-solid)',
               color: canPickFolder ? 'var(--ink)' : '#fff',
             }}
           >
@@ -108,7 +108,7 @@ export const EmptyStartScreen: React.FC<EmptyStartScreenProps> = ({ onImportClic
           <button
             type="button"
             onClick={() => setArea('structure')}
-            className="inline-flex h-11 items-center gap-2 rounded-xl border px-4 text-[13px] font-medium transition-colors"
+            className="inline-flex h-11 items-center gap-2 rounded-lg border px-4 text-[13px] font-medium transition-colors"
             style={{ borderColor: 'var(--border)', color: 'var(--ink-2)' }}
           >
             <BookOpen className="h-4 w-4" />
@@ -141,29 +141,29 @@ export const EmptyStartScreen: React.FC<EmptyStartScreenProps> = ({ onImportClic
           style={{ borderColor: 'var(--border)' }}
         >
           <div className="rounded-xl p-3" style={{ background: 'var(--canvas)' }}>
-            <div className="flex items-center gap-1.5 text-[12.5px] font-bold" style={{ color: 'var(--ink)' }}>
-              <FileSpreadsheet className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+            <div className="flex items-center gap-1.5 text-[12.5px] font-semibold" style={{ color: 'var(--ink)' }}>
+              <FileSpreadsheet className="h-4 w-4" style={{ color: 'var(--accent)' }} />
               HUB-1018 & HUB-1019
             </div>
-            <p className="mt-1 text-[11.5px]" style={{ color: 'var(--ink-3)' }}>
+            <p className="mt-1 text-[12px]" style={{ color: 'var(--ink-3)' }}>
               Oracle POs & open Requisitions. Multiple split exports are merged oldest-first; food account 121101 is excluded.
             </p>
           </div>
           <div className="rounded-xl p-3" style={{ background: 'var(--canvas)' }}>
-            <div className="flex items-center gap-1.5 text-[12.5px] font-bold" style={{ color: 'var(--ink)' }}>
-              <FileSpreadsheet className="h-4 w-4 text-violet-600 dark:text-violet-400" />
+            <div className="flex items-center gap-1.5 text-[12.5px] font-semibold" style={{ color: 'var(--ink)' }}>
+              <FileSpreadsheet className="h-4 w-4" style={{ color: 'var(--st-violet-fg)' }} />
               AMOS Order Report
             </div>
-            <p className="mt-1 text-[11.5px]" style={{ color: 'var(--ink-3)' }}>
+            <p className="mt-1 text-[12px]" style={{ color: 'var(--ink-3)' }}>
               Optional. Adds AMOS status, cost estimate fallback, and flags orders not yet visible in Oracle.
             </p>
           </div>
           <div className="rounded-xl p-3" style={{ background: 'var(--canvas)' }}>
-            <div className="flex items-center gap-1.5 text-[12.5px] font-bold" style={{ color: 'var(--ink)' }}>
-              <Lock className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            <div className="flex items-center gap-1.5 text-[12.5px] font-semibold" style={{ color: 'var(--ink)' }}>
+              <Lock className="h-4 w-4" style={{ color: 'var(--st-green-fg)' }} />
               Zero Data Leaves Device
             </div>
-            <p className="mt-1 text-[11.5px]" style={{ color: 'var(--ink-3)' }}>
+            <p className="mt-1 text-[12px]" style={{ color: 'var(--ink-3)' }}>
               Strict <code className="font-mono-code">connect-src &apos;none&apos;</code> CSP. All parsing happens in a local Web Worker.
             </p>
           </div>

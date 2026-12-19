@@ -205,7 +205,7 @@ export const PoDetailPanel: React.FC<PoDetailPanelProps> = ({
             className="studio-panel rounded-xl p-3"
           >
             <div
-              className="mb-2 text-[10.5px] font-bold tracking-wider uppercase"
+              className="mb-2 text-[11px] font-semibold tracking-wider uppercase"
               style={{ color: 'var(--ink-3)' }}
             >
               Procurement Workflow {po.isVoid ? '· Cancelled' : ''}
@@ -235,11 +235,11 @@ export const PoDetailPanel: React.FC<PoDetailPanelProps> = ({
                   >
                     {s.done ? <CheckCircle2 className="h-3.5 w-3.5" /> : idx + 1}
                   </div>
-                  <span className="mt-1 text-[10.5px] font-semibold" style={{ color: 'var(--ink-2)' }}>
+                  <span className="mt-1 text-[11px] font-semibold" style={{ color: 'var(--ink-2)' }}>
                     {s.label}
                   </span>
                   {s.date && (
-                    <span className="font-mono-code text-[9.5px]" style={{ color: 'var(--ink-3)' }}>
+                    <span className="text-[11px] tabular-nums" style={{ color: 'var(--ink-3)' }}>
                       {formatDateShort(s.date)}
                     </span>
                   )}
@@ -415,13 +415,13 @@ export const PoDetailPanel: React.FC<PoDetailPanelProps> = ({
                     </td>
                     <td className="max-w-[176px] overflow-hidden px-2 py-2">
                       <span
-                        className={`st-pill st-${lTone} !px-2 !py-0.5 !text-[10.5px]`}
+                        className={`st-pill st-${lTone} !px-2 !py-0.5 !text-[11px]`}
                         title={formatStatus(it.st)}
                       >
                         <span className="st-pill-text">{formatStatus(it.st)}</span>
                       </span>
                       {it.lt && (
-                        <div className="mt-0.5 truncate text-[10.5px]" style={{ color: 'var(--ink-3)' }}>
+                        <div className="mt-0.5 truncate text-[11px]" style={{ color: 'var(--ink-3)' }}>
                           {it.lt}
                         </div>
                       )}
@@ -445,7 +445,7 @@ export const PoDetailPanel: React.FC<PoDetailPanelProps> = ({
                         <div>
                           {it.q} {it.u}
                           {it.rq != null && (
-                            <div className="text-[10.5px]" style={{ color: 'var(--ink-3)' }}>
+                            <div className="text-[11px]" style={{ color: 'var(--ink-3)' }}>
                               {it.rq} rec
                             </div>
                           )}
@@ -492,7 +492,7 @@ const Prop: React.FC<{ label: string; value: string; mono?: boolean }> = ({
   mono,
 }) => (
   <div className="min-w-0">
-    <div className="text-[10px] font-semibold uppercase" style={{ color: 'var(--ink-3)' }}>
+    <div className="text-[11px] font-semibold uppercase" style={{ color: 'var(--ink-3)' }}>
       {label}
     </div>
     <div

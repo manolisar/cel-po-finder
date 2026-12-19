@@ -16,10 +16,14 @@ interface AccountPickerProps {
 export const AccountPicker: React.FC<AccountPickerProps> = ({ options, selected, onChange }) => {
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState('');
+  const [noneMode, setNoneMode] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setNoneMode(false);
+      return;
+    }
     const onDown = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
@@ -27,6 +31,7 @@ export const AccountPicker: React.FC<AccountPickerProps> = ({ options, selected,
     return () => document.removeEventListener('mousedown', onDown);
   }, [open]);
 
+  const hasFilter = filter.trim().length > 0;
   const filtered = useMemo(() => {
     const q = filter.trim().toLowerCase();
     if (!q) return options;
@@ -39,19 +44,61 @@ export const AccountPicker: React.FC<AccountPickerProps> = ({ options, selected,
   const selSet = useMemo(() => new Set(selected), [selected]);
 
   const toggle = (code: string) => {
+    if (noneMode) {
+      setNoneMode(false);
+      onChange(options.length === 1 ? [] : [code]);
+      return;
+    }
     if (allSelected) {
       // Uncheck one from all -> select everything except this one
       const next = options.map((o) => o.code).filter((c) => c !== code);
-      onChange(next);
+      if (next.length === 0) {
+        setNoneMode(true);
+      } else {
+        onChange(next);
+      }
       return;
     }
     const next = selSet.has(code)
       ? selected.filter((c) => c !== code)
       : [...selected, code];
-    if (next.length === options.length || next.length === 0) {
+    if (next.length === 0) {
+      setNoneMode(true);
+    } else if (next.length === options.length) {
       onChange([]);
     } else {
       onChange(next);
+    }
+  };
+
+  const handleSelectAll = () => {
+    setNoneMode(false);
+    if (!hasFilter) {
+      onChange([]);
+      return;
+    }
+    const matching = filtered.map((o) => o.code);
+    if (!matching.length) return;
+    onChange(matching.length === options.length ? [] : matching);
+  };
+
+  const handleClear = () => {
+    if (!hasFilter) {
+      setNoneMode(true);
+      return;
+    }
+    const current = noneMode
+      ? []
+      : allSelected
+      ? options.map((o) => o.code)
+      : selected;
+    const matchSet = new Set(filtered.map((o) => o.code));
+    const remaining = current.filter((c) => !matchSet.has(c));
+    if (remaining.length === 0) {
+      setNoneMode(true);
+    } else {
+      setNoneMode(false);
+      onChange(remaining);
     }
   };
 
@@ -66,15 +113,15 @@ export const AccountPicker: React.FC<AccountPickerProps> = ({ options, selected,
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex h-9 min-w-[148px] max-w-[200px] items-center justify-between gap-2 rounded-lg border px-2.5 text-[12.5px] font-medium transition-colors"
+        className="flex h-8 min-w-[138px] max-w-[190px] items-center justify-between gap-2 rounded-lg border px-2.5 text-[12px] font-medium transition-colors"
         style={{
-          background: allSelected ? 'var(--surface)' : 'var(--accent-soft)',
-          borderColor: allSelected ? 'var(--border)' : 'var(--accent-border)',
-          color: allSelected ? 'var(--ink)' : 'var(--accent)',
+          background: allSelected ? 'var(--surface)' : 'var(--pill-active-bg)',
+          borderColor: allSelected ? 'var(--border)' : 'var(--pill-active-bd)',
+          color: allSelected ? 'var(--ink)' : '#FFFFFF',
         }}
       >
-        <span className="truncate font-mono-code text-[12px]">{label}</span>
-        <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-70" />
+        <span className={`truncate text-[12px] ${selected.length === 1 ? 'font-mono-code' : ''}`}>{label}</span>
+        <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-75" />
       </button>
 
       {open && (
@@ -97,35 +144,44 @@ export const AccountPicker: React.FC<AccountPickerProps> = ({ options, selected,
           </div>
 
           {/* Select all / Clear */}
-          <div className="mb-1.5 flex items-center justify-between px-1 text-[11.5px]">
+          <div className="mb-1.5 flex items-center justify-between px-1 text-[12px]">
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => onChange([])}
+                onClick={handleSelectAll}
                 className="font-semibold hover:underline"
                 style={{ color: 'var(--accent)' }}
               >
-                Select all
+                {hasFilter ? `Select matching (${filtered.length})` : 'Select all'}
               </button>
               <span style={{ color: 'var(--border-strong)' }}>·</span>
               <button
                 type="button"
-                onClick={() => onChange(filtered.length ? [filtered[0].code] : [])}
+                onClick={handleClear}
                 className="font-medium hover:underline"
                 style={{ color: 'var(--ink-3)' }}
               >
-                Clear
+                {hasFilter ? 'Clear matching' : 'Deselect all'}
               </button>
             </div>
             <span className="tabular-nums" style={{ color: 'var(--ink-3)' }}>
-              {options.length} total
+              {hasFilter ? `${filtered.length} / ${options.length}` : `${options.length} total`}
             </span>
           </div>
+
+          {noneMode && (
+            <div
+              className="mb-1.5 rounded-lg px-2 py-1 text-[11px]"
+              style={{ background: 'var(--surface-2)', color: 'var(--ink-2)' }}
+            >
+              Pick one or more accounts to filter.
+            </div>
+          )}
 
           {/* Options list */}
           <div className="max-h-64 space-y-0.5 overflow-y-auto pr-0.5">
             {filtered.map((opt) => {
-              const checked = allSelected || selSet.has(opt.code);
+              const checked = !noneMode && (allSelected || selSet.has(opt.code));
               return (
                 <div
                   key={opt.code}
@@ -158,15 +214,16 @@ export const AccountPicker: React.FC<AccountPickerProps> = ({ options, selected,
                     <button
                       type="button"
                       onClick={() => {
+                        setNoneMode(false);
                         onChange([opt.code]);
                         setOpen(false);
                       }}
-                      className="hidden rounded px-1.5 py-0.5 text-[10.5px] font-bold group-hover:inline-block"
+                      className="rounded px-1.5 py-0.5 text-[11px] font-semibold opacity-45 transition-opacity focus:opacity-100 group-hover:opacity-100"
                       style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
                     >
                       Only
                     </button>
-                    <span className="font-mono-code text-[11px] tabular-nums" style={{ color: 'var(--ink-3)' }}>
+                    <span className="text-[11px] tabular-nums" style={{ color: 'var(--ink-3)' }}>
                       {opt.count}
                     </span>
                   </div>

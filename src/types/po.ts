@@ -7,6 +7,7 @@ export type OrderAreaKey =
   | 'o3033'
   | 'o3036'
   | 'o3213'
+  | 'o90'
   | 'capital'
   | 'others';
 

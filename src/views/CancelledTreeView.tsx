@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ChevronDown,
   ChevronRight,
@@ -12,7 +12,11 @@ import { exportCancelledToExcel } from '../engines/excelExport';
 import { formatDateShort, formatShortUsd, formatUsd, shipName } from '../parsers/helpers';
 import { PoDetailPanel } from '../components/PoDetailPanel';
 
-export const CancelledTreeView: React.FC = () => {
+interface CancelledTreeViewProps {
+  onRegisterExporter?: (fn: (() => void) | null) => void;
+}
+
+export const CancelledTreeView: React.FC<CancelledTreeViewProps> = ({ onRegisterExporter }) => {
   const { rows, selectedShips, dateRange, structure } = usePoStore();
   const [mode, setMode] = useState<'notRedone' | 'redone' | 'all'>('notRedone');
   const [q, setQ] = useState('');
@@ -25,6 +29,13 @@ export const CancelledTreeView: React.FC = () => {
     () => computeCancelledAnalysis(rows, selectedShips, dateRange, structure),
     [rows, selectedShips, dateRange, structure]
   );
+
+  useEffect(() => {
+    onRegisterExporter?.(() =>
+      exportCancelledToExcel(analysis, buildCancelledTree(analysis.notRedone, structure))
+    );
+    return () => onRegisterExporter?.(null);
+  }, [onRegisterExporter, analysis, structure]);
 
   const filteredList = useMemo(() => {
     const base =
@@ -97,7 +108,7 @@ export const CancelledTreeView: React.FC = () => {
         <button
           type="button"
           onClick={() => setMode('notRedone')}
-          className={`studio-card-3d rounded-2xl p-3.5 text-left ${
+          className={`studio-card-3d rounded-xl p-3.5 text-left ${
             mode === 'notRedone' ? 'studio-card-active' : ''
           }`}
           style={{
@@ -119,7 +130,7 @@ export const CancelledTreeView: React.FC = () => {
         <button
           type="button"
           onClick={() => setMode('redone')}
-          className={`studio-card-3d rounded-2xl p-3.5 text-left ${
+          className={`studio-card-3d rounded-xl p-3.5 text-left ${
             mode === 'redone' ? 'studio-card-active' : ''
           }`}
           style={{
@@ -141,7 +152,7 @@ export const CancelledTreeView: React.FC = () => {
         <button
           type="button"
           onClick={() => setMode('all')}
-          className={`studio-card-3d rounded-2xl p-3.5 text-left ${
+          className={`studio-card-3d rounded-xl p-3.5 text-left ${
             mode === 'all' ? 'studio-card-active' : ''
           }`}
           style={{
@@ -160,14 +171,14 @@ export const CancelledTreeView: React.FC = () => {
           </div>
         </button>
 
-        <div className="studio-panel rounded-2xl p-3.5">
+        <div className="studio-panel rounded-xl p-3.5">
           <div className="text-[11px] font-bold uppercase" style={{ color: 'var(--ink-3)' }}>
             Certainty Scoring
           </div>
           <div className="mt-1.5 flex flex-wrap gap-1">
-            <span className="st-pill st-green !text-[10.5px]">High ≥75%</span>
-            <span className="st-pill st-blue !text-[10.5px]">Med 50–74%</span>
-            <span className="st-pill st-amber !text-[10.5px]">Low 35–49%</span>
+            <span className="st-pill st-green !text-[11px]">High ≥75%</span>
+            <span className="st-pill st-blue !text-[11px]">Med 50–74%</span>
+            <span className="st-pill st-amber !text-[11px]">Low 35–49%</span>
           </div>
         </div>
       </div>
@@ -216,7 +227,7 @@ export const CancelledTreeView: React.FC = () => {
         {tree.map((orgGroup) => {
           const open = isOrgOpen(orgGroup.org);
           return (
-            <div key={orgGroup.org} className="studio-panel overflow-hidden rounded-2xl">
+            <div key={orgGroup.org} className="studio-panel overflow-hidden rounded-xl">
               {/* Level 1: Org */}
               <button
                 type="button"
@@ -238,64 +249,83 @@ export const CancelledTreeView: React.FC = () => {
                     ({orgGroup.accounts.length} {orgGroup.accounts.length === 1 ? 'account' : 'accounts'})
                   </span>
                 </div>
-                <div className="font-mono-code text-[13px] font-bold tabular-nums" style={{ color: 'var(--ink)' }}>
-                  {orgGroup.count} POs · {formatUsd(orgGroup.usd)}
+                <div className="text-[13px] font-semibold tabular-nums" style={{ color: 'var(--ink)' }}>
+                  {orgGroup.count} {orgGroup.count === 1 ? 'PO' : 'POs'} · {formatUsd(orgGroup.usd)}
                 </div>
               </button>
 
-              {/* Level 2: Account */}
+              {/* Single shared column header per Org (D20) + Level 2: Account */}
               {open && (
-                <div className="divide-y" style={{ borderColor: 'var(--border)' }}>
-                  {orgGroup.accounts.map((acctGroup) => {
-                    const aKey = `${orgGroup.org}|${acctGroup.acct}`;
-                    const aOpen = isAcctOpen(aKey);
-                    return (
-                      <div key={aKey}>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setExpandedAccts((p) => ({ ...p, [aKey]: !aOpen }))
-                          }
-                          className="flex w-full items-center justify-between gap-2 px-5 py-2 text-left text-[12.5px] transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.02]"
-                          style={{ background: 'var(--canvas)' }}
+                <div className="overflow-x-auto">
+                  <div className="min-w-[960px]">
+                    <table className="w-full table-fixed border-collapse text-[11px] tracking-wide uppercase">
+                      <colgroup>
+                        <col style={{ width: '132px' }} />
+                        <col style={{ width: '154px' }} />
+                        <col />
+                        <col style={{ width: '98px' }} />
+                        <col style={{ width: '268px' }} />
+                        <col style={{ width: '116px' }} />
+                      </colgroup>
+                      <thead>
+                        <tr
+                          style={{
+                            borderTop: '1px solid var(--border)',
+                            borderBottom: '1px solid var(--border)',
+                            background: 'var(--surface)',
+                            color: 'var(--ink-3)',
+                          }}
                         >
-                          <div className="flex min-w-0 items-center gap-2">
-                            {aOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-                            <span className="font-mono-code font-bold" style={{ color: 'var(--accent)' }}>
-                              {acctGroup.acct}
-                            </span>
-                            <span className="truncate font-medium" style={{ color: 'var(--ink-2)' }}>
-                              {acctGroup.desc || 'Account'}
-                            </span>
-                          </div>
-                          <span className="font-mono-code shrink-0 text-[12px] font-semibold tabular-nums" style={{ color: 'var(--ink-2)' }}>
-                            {acctGroup.count} POs · {formatUsd(acctGroup.usd)}
-                          </span>
-                        </button>
+                          <th className="px-4 py-1.5 text-left font-semibold">Ship</th>
+                          <th className="px-2 py-1.5 text-left font-semibold">PO # / AMOS #</th>
+                          <th className="px-2 py-1.5 text-left font-semibold">Title & Supplier</th>
+                          <th className="px-2 py-1.5 text-left font-semibold">Date</th>
+                          <th className="px-2 py-1.5 text-left font-semibold">Certainty / Match</th>
+                          <th className="px-4 py-1.5 text-right font-semibold">Value USD</th>
+                        </tr>
+                      </thead>
+                    </table>
 
-                        {/* Level 3: PO Table — table-fixed + identical colgroup so every Org & Account aligns vertically */}
-                        {aOpen && (
-                          <div className="overflow-x-auto">
-                            <table className="w-full min-w-[960px] table-fixed border-collapse text-[12px]">
-                              <colgroup>
-                                <col style={{ width: '132px' }} />
-                                <col style={{ width: '154px' }} />
-                                <col />
-                                <col style={{ width: '98px' }} />
-                                <col style={{ width: '268px' }} />
-                                <col style={{ width: '116px' }} />
-                              </colgroup>
-                              <thead>
-                                <tr style={{ borderBottom: '1px solid var(--border)', color: 'var(--ink-3)' }}>
-                                  <th className="px-4 py-1.5 text-left font-semibold">Ship</th>
-                                  <th className="px-2 py-1.5 text-left font-semibold">PO # / AMOS #</th>
-                                  <th className="px-2 py-1.5 text-left font-semibold">Title & Supplier</th>
-                                  <th className="px-2 py-1.5 text-left font-semibold">Date</th>
-                                  <th className="px-2 py-1.5 text-left font-semibold">Certainty / Match</th>
-                                  <th className="px-4 py-1.5 text-right font-semibold">Value USD</th>
-                                </tr>
-                              </thead>
-                              <tbody>
+                    <div className="studio-divide-y">
+                      {orgGroup.accounts.map((acctGroup) => {
+                        const aKey = `${orgGroup.org}|${acctGroup.acct}`;
+                        const aOpen = isAcctOpen(aKey);
+                        return (
+                          <div key={aKey}>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExpandedAccts((p) => ({ ...p, [aKey]: !aOpen }))
+                              }
+                              className="flex w-full items-center justify-between gap-2 px-5 py-1.5 text-left text-[12.5px] transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.02]"
+                              style={{ background: 'var(--canvas)' }}
+                            >
+                              <div className="flex min-w-0 items-center gap-2">
+                                {aOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+                                <span className="font-mono-code font-bold" style={{ color: 'var(--accent)' }}>
+                                  {acctGroup.acct}
+                                </span>
+                                <span className="truncate font-medium" style={{ color: 'var(--ink-2)' }}>
+                                  {acctGroup.desc || 'Account'}
+                                </span>
+                              </div>
+                              <span className="shrink-0 text-[12px] font-semibold tabular-nums" style={{ color: 'var(--ink-2)' }}>
+                                {acctGroup.count} {acctGroup.count === 1 ? 'PO' : 'POs'} · {formatUsd(acctGroup.usd)}
+                              </span>
+                            </button>
+
+                            {/* Level 3: PO Rows — aligned to shared Org header */}
+                            {aOpen && (
+                              <table className="w-full table-fixed border-collapse text-[12px]">
+                                <colgroup>
+                                  <col style={{ width: '132px' }} />
+                                  <col style={{ width: '154px' }} />
+                                  <col />
+                                  <col style={{ width: '98px' }} />
+                                  <col style={{ width: '268px' }} />
+                                  <col style={{ width: '116px' }} />
+                                </colgroup>
+                                <tbody>
                                 {acctGroup.items.map((item) => {
                                   const isSelfOpen =
                                     expandedRow?.poKey === item.po.key && expandedRow.view === 'self';
@@ -348,13 +378,13 @@ export const CancelledTreeView: React.FC = () => {
                                             {item.po.supplier}
                                           </div>
                                         </td>
-                                        <td className="overflow-hidden px-2 py-2 font-mono-code whitespace-nowrap tabular-nums" style={{ color: 'var(--ink-2)' }}>
+                                        <td className="overflow-hidden px-2 py-2 whitespace-nowrap tabular-nums" style={{ color: 'var(--ink-2)' }}>
                                           {formatDateShort(item.po.date)}
                                         </td>
                                         <td className="overflow-hidden px-2 py-2">
                                           <div className="flex flex-wrap items-center gap-1.5">
                                             <span
-                                              className={`st-pill ${certaintyBadge(item.certainty)} !px-2 !py-0.5 !text-[10.5px]`}
+                                              className={`st-pill ${certaintyBadge(item.certainty)} !px-2 !py-0.5 !text-[11px]`}
                                               title={`${item.certaintyLabel}${item.match ? ` ${item.match.score}%` : ''}`}
                                             >
                                               <span className="st-pill-text">
@@ -382,7 +412,7 @@ export const CancelledTreeView: React.FC = () => {
                                             )}
                                           </div>
                                           {item.match?.by && (
-                                            <div className="mt-0.5 truncate text-[10.5px]" style={{ color: 'var(--ink-3)' }} title={item.match.by}>
+                                            <div className="mt-0.5 truncate text-[11px]" style={{ color: 'var(--ink-3)' }} title={item.match.by}>
                                               {item.match.by}
                                             </div>
                                           )}
@@ -418,13 +448,14 @@ export const CancelledTreeView: React.FC = () => {
                                     </React.Fragment>
                                   );
                                 })}
-                              </tbody>
-                            </table>
+                                </tbody>
+                              </table>
+                            )}
                           </div>
-                        )}
-                      </div>
-                    );
-                  })}
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
               )}
             </div>

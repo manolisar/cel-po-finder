@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
+  Clock,
   Database,
   Download,
   FolderSync,
@@ -9,12 +10,17 @@ import {
   Search,
   Sun,
   Trash2,
+  Unlink,
   Upload,
   AlertTriangle,
   ShieldCheck,
 } from 'lucide-react';
 import { usePoStore } from '../store/usePoStore';
 import { supportsDirectoryPicker } from '../parsers/folderSync';
+
+const IS_MAC =
+  typeof navigator !== 'undefined' &&
+  /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
 
 interface AppHeaderProps {
   onImportClick: () => void;
@@ -35,16 +41,21 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onImportClick, onExportCur
     setCmdkOpen,
     pickAndSyncFolder,
     syncSavedFolder,
+    disconnectFolder,
     clearData,
     structureSource,
   } = usePoStore();
 
   const [statusOpen, setStatusOpen] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
   const popRef = useRef<HTMLDivElement>(null);
   const canPickFolder = supportsDirectoryPicker();
 
   useEffect(() => {
-    if (!statusOpen) return;
+    if (!statusOpen) {
+      setConfirmClear(false);
+      return;
+    }
     const onDown = (e: MouseEvent) => {
       if (popRef.current && !popRef.current.contains(e.target as Node)) {
         setStatusOpen(false);
@@ -59,21 +70,34 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onImportClick, onExportCur
     ? new Date(lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     : null;
 
+  const dataAgeDays = useMemo(() => {
+    const timestamps = sources.map((s) => s.modified).filter((m) => m > 0);
+    if (!timestamps.length) return null;
+    const newest = Math.max(...timestamps);
+    const days = Math.floor((Date.now() - newest) / 86_400_000);
+    return days >= 0 ? days : 0;
+  }, [sources]);
+
+  const amosOnlyCount = useMemo(
+    () => rows.reduce((n, r) => n + (r.amosOnly ? 1 : 0), 0),
+    [rows]
+  );
+
   return (
     <header
-      className="no-print studio-header sticky top-0 z-30 flex h-[54px] items-center justify-between gap-3 px-4"
+      className="no-print studio-header z-30 flex h-[48px] shrink-0 items-center justify-between gap-3 px-3.5"
     >
       {/* Left: Brand Identity */}
-      <div className="flex min-w-0 items-center gap-2.5">
-        <div className="h-8 w-8 shrink-0 overflow-hidden rounded-lg shadow-xs">
-          <img src="./favicon.svg" alt="" className="h-8 w-8" />
+      <div className="flex min-w-0 items-center gap-2">
+        <div className="h-7 w-7 shrink-0 overflow-hidden rounded-lg shadow-xs">
+          <img src="./favicon.svg" alt="" className="h-7 w-7" />
         </div>
         <div className="flex items-baseline gap-2 truncate">
-          <span className="text-[15px] font-bold tracking-tight" style={{ color: 'var(--ink)' }}>
+          <span className="text-[14.5px] font-bold tracking-tight" style={{ color: 'var(--ink)' }}>
             CEL PO Finder
           </span>
           <span
-            className="hidden rounded-full px-2 py-0.5 text-[11px] font-semibold sm:inline-flex"
+            className="hidden rounded-full px-1.5 py-0.5 text-[11px] font-medium sm:inline-flex"
             style={{
               background: 'var(--surface-2)',
               color: 'var(--ink-3)',
@@ -88,7 +112,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onImportClick, onExportCur
       <button
         type="button"
         onClick={() => setCmdkOpen(true)}
-        className="studio-inset group flex h-9 w-full max-w-[420px] items-center justify-between gap-2 rounded-lg border px-3 text-left text-[13px] transition-colors"
+        className="studio-inset group flex h-8 w-full max-w-[420px] items-center justify-between gap-2 rounded-lg border px-2.5 text-left text-[12.5px] transition-colors"
         style={{
           borderColor: 'var(--border)',
           color: 'var(--ink-3)',
@@ -100,25 +124,42 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onImportClick, onExportCur
           <span className="truncate">Jump to PO #, AMOS #, org, or action…</span>
         </span>
         <kbd
-          className="font-mono-code hidden shrink-0 rounded border px-1.5 py-0.5 text-[10.5px] font-semibold sm:inline-block"
+          className="font-mono-code hidden shrink-0 rounded border px-1.5 py-0.5 text-[11px] font-medium sm:inline-block"
           style={{
             background: 'var(--surface)',
             borderColor: 'var(--border-strong)',
             color: 'var(--ink-2)',
           }}
         >
-          ⌘K
+          {IS_MAC ? '⌘K' : 'Ctrl K'}
         </kbd>
       </button>
 
-      {/* Right: Data status popover + actions */}
+      {/* Right: Data age + status popover + actions */}
       <div className="flex shrink-0 items-center gap-1.5">
+        {hasData && dataAgeDays !== null && dataAgeDays >= 3 && (
+          <span
+            className="hidden items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium lg:inline-flex"
+            style={{
+              background: dataAgeDays >= 7 ? 'var(--st-amber-bg)' : 'var(--surface-2)',
+              borderColor: dataAgeDays >= 7 ? 'var(--st-amber-bd)' : 'var(--border)',
+              color: dataAgeDays >= 7 ? 'var(--st-amber-fg)' : 'var(--ink-2)',
+            }}
+            title={`Newest loaded Excel file was modified ${dataAgeDays} days ago`}
+          >
+            <Clock className="h-3 w-3" />
+            Data {dataAgeDays}d old
+          </span>
+        )}
+
         {/* Data Status Popover */}
         <div className="relative" ref={popRef}>
           <button
             type="button"
+            aria-label="Local data status"
+            aria-expanded={statusOpen}
             onClick={() => setStatusOpen((v) => !v)}
-            className="flex h-9 items-center gap-2 rounded-lg border px-2.5 text-[12.5px] font-medium transition-colors"
+            className="flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-medium transition-colors"
             style={{
               background: hasData ? 'var(--surface)' : 'var(--surface-2)',
               borderColor: warnings.length ? 'var(--st-amber-bd)' : 'var(--border)',
@@ -126,9 +167,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onImportClick, onExportCur
             }}
           >
             {warnings.length > 0 ? (
-              <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
+              <AlertTriangle className="h-3.5 w-3.5" style={{ color: 'var(--st-amber-fg)' }} />
             ) : hasData ? (
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+              <CheckCircle2 className="h-3.5 w-3.5" style={{ color: 'var(--st-green-fg)' }} />
             ) : (
               <Database className="h-3.5 w-3.5 opacity-65" />
             )}
@@ -140,10 +181,13 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onImportClick, onExportCur
           {statusOpen && (
             <div className="studio-popover absolute right-0 mt-2 w-[340px] rounded-xl p-3.5 text-[12.5px]">
               <div className="mb-2 flex items-center justify-between">
-                <span className="font-bold" style={{ color: 'var(--ink)' }}>
+                <span className="font-semibold" style={{ color: 'var(--ink)' }}>
                   Local Data Status
                 </span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                <span
+                  className="inline-flex items-center gap-1 text-[12px] font-medium"
+                  style={{ color: 'var(--st-green-fg)' }}
+                >
                   <ShieldCheck className="h-3.5 w-3.5" />
                   100% client-side
                 </span>
@@ -151,17 +195,50 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onImportClick, onExportCur
 
               {folderName && (
                 <div
-                  className="mb-2.5 flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[12px]"
+                  className="mb-2.5 flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-[12px]"
                   style={{ background: 'var(--surface-2)' }}
                 >
-                  <span className="truncate">
+                  <div className="min-w-0 truncate">
                     Folder: <strong className="font-mono-code">{folderName}</strong>
-                  </span>
-                  {syncTimeLabel && (
-                    <span className="text-[11px]" style={{ color: 'var(--ink-3)' }}>
-                      {syncTimeLabel}
-                    </span>
-                  )}
+                    {syncTimeLabel && (
+                      <span className="ml-1.5 text-[11px]" style={{ color: 'var(--ink-3)' }}>
+                        · {syncTimeLabel}
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void disconnectFolder();
+                    }}
+                    className="inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium transition-colors hover:opacity-80"
+                    style={{ background: 'var(--surface)', color: 'var(--ink-2)' }}
+                    title="Disconnect saved PO_Data folder handle"
+                  >
+                    <Unlink className="h-3 w-3" />
+                    Disconnect
+                  </button>
+                </div>
+              )}
+
+              {/* Reconciliation summary */}
+              {hasData && (
+                <div
+                  className="mb-2.5 grid grid-cols-2 gap-1.5 rounded-lg border p-2 text-[11px]"
+                  style={{ background: 'var(--canvas)', borderColor: 'var(--border)', color: 'var(--ink-2)' }}
+                >
+                  <div>
+                    Loaded: <strong className="tabular-nums" style={{ color: 'var(--ink)' }}>{rows.length.toLocaleString()}</strong> POs
+                  </div>
+                  <div>
+                    Files: <strong className="tabular-nums" style={{ color: 'var(--ink)' }}>{sources.length}</strong>
+                  </div>
+                  <div>
+                    Food 121101 dropped: <strong className="tabular-nums" style={{ color: 'var(--ink)' }}>{foodDropped.lines.toLocaleString()}</strong> lines
+                  </div>
+                  <div>
+                    AMOS-only: <strong className="tabular-nums" style={{ color: 'var(--ink)' }}>{amosOnlyCount.toLocaleString()}</strong>
+                  </div>
                 </div>
               )}
 
@@ -237,33 +314,72 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onImportClick, onExportCur
                   <Upload className="h-3.5 w-3.5" />
                   Import Excel…
                 </button>
-                {hasData && (
+                {hasData && !confirmClear && (
                   <button
                     type="button"
-                    onClick={() => {
-                      clearData();
-                      setStatusOpen(false);
+                    onClick={() => setConfirmClear(true)}
+                    className="flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[12px] font-semibold transition-colors hover:opacity-85"
+                    style={{
+                      background: 'var(--st-red-bg)',
+                      borderColor: 'var(--st-red-bd)',
+                      color: 'var(--st-red-fg)',
                     }}
-                    className="flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[12px] font-semibold text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
-                    style={{ borderColor: 'var(--st-red-bd)' }}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Clear
                   </button>
+                )}
+                {hasData && confirmClear && (
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        clearData();
+                        setConfirmClear(false);
+                        setStatusOpen(false);
+                      }}
+                      className="rounded-lg border px-2 py-1.5 text-[12px] font-semibold text-white"
+                      style={{ background: 'var(--st-red-fg)', borderColor: 'var(--st-red-fg)' }}
+                    >
+                      Confirm clear
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmClear(false)}
+                      className="rounded-lg border px-2 py-1.5 text-[12px] font-medium"
+                      style={{ borderColor: 'var(--border)', color: 'var(--ink-2)' }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
                 )}
               </div>
             </div>
           )}
         </div>
 
-        {/* Folder Sync or Import */}
+        {/* Folder Sync or Import (primary only before data is loaded — D17) */}
         {canPickFolder ? (
           <button
             type="button"
             disabled={loading}
             onClick={() => (folderName ? syncSavedFolder(false) : pickAndSyncFolder())}
-            className="studio-btn-primary flex h-9 items-center gap-1.5 rounded-lg px-3 text-[12.5px] font-semibold text-white disabled:opacity-50"
-            style={{ background: 'var(--accent)' }}
+            className={`flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-semibold transition-colors disabled:opacity-50 ${
+              hasData ? 'studio-btn-3d' : 'studio-btn-primary text-white'
+            }`}
+            style={
+              hasData
+                ? {
+                    background: 'var(--surface)',
+                    borderColor: 'var(--border-strong)',
+                    color: 'var(--ink)',
+                  }
+                : {
+                    background: 'var(--accent-solid)',
+                    borderColor: 'var(--accent-solid)',
+                    color: '#FFFFFF',
+                  }
+            }
             title={folderName ? `Sync "${folderName}" folder` : 'Connect local PO_Data folder'}
           >
             <FolderSync className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -274,8 +390,20 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onImportClick, onExportCur
             type="button"
             disabled={loading}
             onClick={onImportClick}
-            className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-[12.5px] font-semibold text-white transition-colors disabled:opacity-50"
-            style={{ background: 'var(--accent)' }}
+            className="flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-semibold transition-colors disabled:opacity-50"
+            style={
+              hasData
+                ? {
+                    background: 'var(--surface)',
+                    borderColor: 'var(--border-strong)',
+                    color: 'var(--ink)',
+                  }
+                : {
+                    background: 'var(--accent-solid)',
+                    borderColor: 'var(--accent-solid)',
+                    color: '#FFFFFF',
+                  }
+            }
           >
             <Upload className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Import Excel</span>
@@ -286,8 +414,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onImportClick, onExportCur
           <>
             <button
               type="button"
+              aria-label="Export current view to Excel"
               onClick={onExportCurrent}
-              className="flex h-9 w-9 items-center justify-center rounded-lg border transition-colors"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border transition-colors"
               style={{
                 background: 'var(--surface)',
                 borderColor: 'var(--border)',
@@ -300,8 +429,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onImportClick, onExportCur
 
             <button
               type="button"
+              aria-label="Print summary"
               onClick={() => window.print()}
-              className="hidden h-9 w-9 items-center justify-center rounded-lg border transition-colors sm:flex"
+              className="hidden h-8 w-8 items-center justify-center rounded-lg border transition-colors sm:flex"
               style={{
                 background: 'var(--surface)',
                 borderColor: 'var(--border)',
@@ -316,8 +446,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onImportClick, onExportCur
 
         <button
           type="button"
+          aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
           onClick={toggleTheme}
-          className="flex h-9 w-9 items-center justify-center rounded-lg border transition-colors"
+          className="flex h-8 w-8 items-center justify-center rounded-lg border transition-colors"
           style={{
             background: 'var(--surface)',
             borderColor: 'var(--border)',

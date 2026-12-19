@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Download,
   FileText,
@@ -12,6 +12,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { usePoStore } from '../store/usePoStore';
+import { scopeRows } from '../engines/searchFilter';
 import { formatStatus, formatUsd, shipName } from '../parsers/helpers';
 import type { NavAreaKey } from '../types/po';
 
@@ -26,12 +27,13 @@ const NAV_TARGETS: Array<{ key: NavAreaKey; label: string; keywords: string }> =
   { key: 'o3033', label: '3033 Hotel Tech & Refurbishment', keywords: '3033 hotel tech refurb' },
   { key: 'o3036', label: '3036 Riding Crew', keywords: '3036 riding crew' },
   { key: 'o3213', label: '3213 Global Security Operations', keywords: '3213 security' },
+  { key: 'o90', label: '90 Environmental Offloads', keywords: '90 environmental offloads 641101 offloading baseline' },
   { key: 'capital', label: 'CapEx (Capital & Projects)', keywords: 'capex capital project car' },
   { key: 'others', label: 'Other Orgs', keywords: 'others' },
-  { key: 'gmo', label: 'Tool: OpEx GMO Executive Summary', keywords: 'opex gmo executive summary' },
-  { key: 'acheck', label: 'Tool: Account check (MarineCheck)', keywords: 'account check audit marinecheck' },
-  { key: 'cancelled', label: 'Tool: Cancelled Orders Tree', keywords: 'cancelled void not recreated tree' },
-  { key: 'structure', label: 'Tool: Account structure & decoder', keywords: 'account structure decoder chart' },
+  { key: 'gmo', label: 'Tool: OpEx GMO', keywords: 'opex gmo executive summary' },
+  { key: 'acheck', label: 'Tool: Account check', keywords: 'account check audit marinecheck' },
+  { key: 'cancelled', label: 'Tool: Cancelled', keywords: 'cancelled void not recreated tree' },
+  { key: 'structure', label: 'Tool: Account structure', keywords: 'account structure decoder chart' },
 ];
 
 export const CommandPalette: React.FC<CommandPaletteProps> = ({ onExportCurrent }) => {
@@ -39,8 +41,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ onExportCurrent 
     cmdkOpen,
     setCmdkOpen,
     rows,
+    selectedShips,
+    dateRange,
     setArea,
     focusPo,
+    drillToPos,
     toggleTheme,
     theme,
     density,
@@ -51,6 +56,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ onExportCurrent 
 
   const [q, setQ] = useState('');
   const [activeIdx, setActiveIdx] = useState(0);
+  const listRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onGlobalKey = (e: KeyboardEvent) => {
@@ -81,26 +88,52 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ onExportCurrent 
       run: () => void;
     }> = [];
 
-    // 1. Fleet-wide PO / AMOS search
+    // 1. Fleet-wide PO / AMOS search (all orgs)
     if (query.length >= 2 && rows.length) {
       const toks = query.split(/\s+/).filter(Boolean);
       let found = 0;
+      const scopedSet = new Set(scopeRows(rows, selectedShips, dateRange).map((r) => r.key));
+      const scopedMatchedKeys: string[] = [];
+
       for (const r of rows) {
         if (toks.every((t) => r.search.includes(t) || r.itemText.includes(t))) {
-          out.push({
-            id: `po:${r.key}`,
-            group: 'Orders',
-            title: `${r.po}${r.amos ? ` · AMOS ${r.amos}` : ''} — ${r.title}`,
-            subtitle: `${shipName(r.vessel)} · ${r.supplier || 'No supplier'} · ${formatStatus(r.status)}`,
-            badge: formatUsd(r.isVoid ? r.void : r.live),
-            run: () => {
-              focusPo(r.key);
-              setCmdkOpen(false);
-            },
-          });
+          if (scopedSet.has(r.key)) {
+            scopedMatchedKeys.push(r.key);
+          }
+          if (found < 8) {
+            out.push({
+              id: `po:${r.key}`,
+              group: 'Orders',
+              title: `${r.po}${r.amos ? ` · AMOS ${r.amos}` : ''} — ${r.title}`,
+              subtitle: `${shipName(r.vessel)} · ${r.supplier || 'No supplier'} · ${formatStatus(r.status)}`,
+              badge: formatUsd(r.isVoid ? r.void : r.live),
+              run: () => {
+                focusPo(r.key);
+                setCmdkOpen(false);
+              },
+            });
+          }
           found++;
-          if (found >= 8) break;
         }
+      }
+
+      if (scopedMatchedKeys.length > 0) {
+        const displayQuery = q.trim();
+        out.push({
+          id: `po-all:${displayQuery}`,
+          group: 'Orders',
+          title: `Show all ${scopedMatchedKeys.length} matching ${scopedMatchedKeys.length === 1 ? 'order' : 'orders'} in table`,
+          subtitle: `Cross-org table view for “${displayQuery}” — sort, total, filter & export`,
+          badge: 'All orgs',
+          run: () => {
+            drillToPos(null, {
+              label: `Search: “${displayQuery}”`,
+              crossOrg: true,
+              poKeys: scopedMatchedKeys,
+            });
+            setCmdkOpen(false);
+          },
+        });
       }
     }
 
@@ -200,10 +233,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ onExportCurrent 
   }, [
     q,
     rows,
+    selectedShips,
+    dateRange,
     theme,
     density,
     onExportCurrent,
     focusPo,
+    drillToPos,
     resetFilters,
     setArea,
     setCmdkOpen,
@@ -212,13 +248,37 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ onExportCurrent 
     toggleTheme,
   ]);
 
-  if (!cmdkOpen) return null;
-
   const safeIdx = Math.min(activeIdx, Math.max(0, items.length - 1));
+
+  // Keep keyboard-selected item scrolled into view (Item 13)
+  useEffect(() => {
+    if (!cmdkOpen) return;
+    const el = listRef.current?.querySelector<HTMLElement>(`[data-cmdk-idx="${safeIdx}"]`);
+    el?.scrollIntoView({ block: 'nearest' });
+  }, [cmdkOpen, safeIdx, items.length]);
+
+  if (!cmdkOpen) return null;
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Escape') {
+      e.stopPropagation();
       setCmdkOpen(false);
+    } else if (e.key === 'Tab') {
+      // Focus trap within the dialog
+      const focusables = dialogRef.current?.querySelectorAll<HTMLElement>(
+        'input, button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusables && focusables.length > 0) {
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
       setActiveIdx((i) => Math.min(items.length - 1, i + 1));
@@ -237,7 +297,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ onExportCurrent 
       onMouseDown={() => setCmdkOpen(false)}
     >
       <div
-        className="studio-popover w-full max-w-[600px] overflow-hidden rounded-2xl"
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Quick command palette"
+        className="studio-popover w-full max-w-[600px] overflow-hidden rounded-xl"
         onMouseDown={(e) => e.stopPropagation()}
         onKeyDown={onKeyDown}
       >
@@ -260,7 +324,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ onExportCurrent 
             style={{ color: 'var(--ink)' }}
           />
           <kbd
-            className="font-mono-code rounded border px-1.5 py-0.5 text-[10.5px]"
+            className="font-mono-code rounded border px-1.5 py-0.5 text-[11px]"
             style={{ borderColor: 'var(--border-strong)', color: 'var(--ink-3)' }}
           >
             ESC
@@ -268,7 +332,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ onExportCurrent 
         </div>
 
         {/* Results */}
-        <div className="max-h-[420px] overflow-y-auto p-2">
+        <div ref={listRef} className="max-h-[420px] overflow-y-auto p-2">
           {items.map((item, idx) => {
             const active = idx === safeIdx;
             const prevGroup = idx > 0 ? items[idx - 1].group : null;
@@ -276,7 +340,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ onExportCurrent 
               <React.Fragment key={item.id}>
                 {item.group !== prevGroup && (
                   <div
-                    className="px-2.5 pt-2 pb-1 text-[10.5px] font-bold tracking-wider uppercase"
+                    className="px-2.5 pt-2 pb-1 text-[11px] font-semibold tracking-wider uppercase"
                     style={{ color: 'var(--ink-3)' }}
                   >
                     {item.group}
@@ -284,6 +348,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ onExportCurrent 
                 )}
                 <button
                   type="button"
+                  data-cmdk-idx={idx}
                   onMouseEnter={() => setActiveIdx(idx)}
                   onClick={item.run}
                   className="flex w-full items-center justify-between gap-3 rounded-xl px-2.5 py-2 text-left transition-colors"
@@ -316,7 +381,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ onExportCurrent 
                     )}
                     <div className="min-w-0">
                       <div className="truncate text-[13px] font-semibold">{item.title}</div>
-                      <div className="truncate text-[11.5px]" style={{ color: 'var(--ink-3)' }}>
+                      <div className="truncate text-[12px]" style={{ color: 'var(--ink-3)' }}>
                         {item.subtitle}
                       </div>
                     </div>

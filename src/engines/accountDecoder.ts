@@ -51,7 +51,9 @@ export function decodeOracleAccount(
 
   const viewKey = areaOfLine(trimmed, false);
   const finderView =
-    viewKey === 'capital'
+    viewKey === 'o90'
+      ? '90 Environmental Offloads'
+      : viewKey === 'capital'
       ? 'CapEx'
       : viewKey === 'others'
       ? 'Others'

@@ -24,14 +24,19 @@ export interface DashboardMetrics {
   livePoCount: number;
   openPoCount: number;
   openUsd: number;
+  openPoKeys: string[];
   closedPoCount: number;
   closedUsd: number;
+  closedPoKeys: string[];
   reqCount: number;
   reqUsd: number;
+  reqPoKeys: string[];
   pastDueCount: number;
   pastDueUsd: number;
+  pastDuePoKeys: string[];
   cancelledCount: number;
   cancelledUsd: number;
+  cancelledPoKeys: string[];
   serviceCount: number;
   serviceUsd: number;
   amosMismatchCount: number;
@@ -70,12 +75,16 @@ export function computeOrgDashboard(
   let totalLiveUsd = 0;
   let openPoCount = 0;
   let openUsd = 0;
+  const openPoKeys: string[] = [];
   let closedPoCount = 0;
   let closedUsd = 0;
+  const closedPoKeys: string[] = [];
   let reqCount = 0;
   let reqUsd = 0;
+  const reqPoKeys: string[] = [];
   let pastDueCount = 0;
   let pastDueUsd = 0;
+  const pastDuePoKeys: string[] = [];
   let serviceCount = 0;
   let serviceUsd = 0;
   let amosMismatchCount = 0;
@@ -109,17 +118,21 @@ export function computeOrgDashboard(
     if (r.isReq) {
       reqCount++;
       reqUsd += v;
+      reqPoKeys.push(r.key);
     } else if (r.group === 'closed') {
       closedPoCount++;
       closedUsd += v;
+      closedPoKeys.push(r.key);
     } else {
       openPoCount++;
       openUsd += v;
+      openPoKeys.push(r.key);
     }
 
     if (r.late[area]) {
       pastDueCount++;
       pastDueUsd += v;
+      pastDuePoKeys.push(r.key);
     }
     if (r.service.length) {
       serviceCount++;
@@ -219,14 +232,19 @@ export function computeOrgDashboard(
     livePoCount: liveRows.length,
     openPoCount,
     openUsd: round2(openUsd),
+    openPoKeys,
     closedPoCount,
     closedUsd: round2(closedUsd),
+    closedPoKeys,
     reqCount,
     reqUsd: round2(reqUsd),
+    reqPoKeys,
     pastDueCount,
     pastDueUsd: round2(pastDueUsd),
+    pastDuePoKeys,
     cancelledCount: voidRows.length,
     cancelledUsd,
+    cancelledPoKeys: voidRows.map((r) => r.key),
     serviceCount,
     serviceUsd: round2(serviceUsd),
     amosMismatchCount,

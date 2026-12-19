@@ -18,6 +18,8 @@ export const MARINE_FIVE_ORGS: readonly OrgCode[] = [
   '3213',
 ] as const;
 
+export const ENV_OFFLOAD_ACCOUNT = '641101';
+
 export const ORDER_AREA_KEYS: readonly OrderAreaKey[] = [
   'o3017',
   'o3021',
@@ -25,6 +27,7 @@ export const ORDER_AREA_KEYS: readonly OrderAreaKey[] = [
   'o3033',
   'o3036',
   'o3213',
+  'o90',
   'capital',
   'others',
 ] as const;
@@ -254,6 +257,7 @@ export function areaOfLine(acct: string, hasProject: boolean): OrderAreaKey | ''
   if (!acct) return '';
   const org = orgOfAccount(acct);
   const nat = naturalOfAccount(acct);
+  if (nat === ENV_OFFLOAD_ACCOUNT) return 'o90';
   if ((MARINE_OPS_ORGS as readonly string[]).includes(org)) {
     if (/^16/.test(nat) || hasProject) return 'capital';
     return (`o${org}` as OrderAreaKey);
@@ -261,24 +265,34 @@ export function areaOfLine(acct: string, hasProject: boolean): OrderAreaKey | ''
   return 'others';
 }
 
+export const STATUS_PENDING_GROUP = '__pending__';
+
 export function statusGroup(status: string): 'open' | 'closed' | 'void' | 'other' {
   const t = strVal(status).toUpperCase();
   if (!t) return 'other';
   if (VOID_STATUSES.has(t)) return 'void';
+  if (t.startsWith('CLOSED') || t === 'FINALLY CLOSED' || t === 'RECEIVED') return 'closed';
   if (
     t === 'OPEN' ||
     t === 'INCOMPLETE' ||
     t.startsWith('PENDING') ||
+    t.startsWith('AWAITING') ||
     t.startsWith('REQUIRES') ||
     t.startsWith('REQUISITION') ||
     t === 'IN NEGOTIATION' ||
     t === 'IN PROCESS' ||
-    t === 'APPROVED'
+    t === 'APPROVED' ||
+    t === 'ORDERED' ||
+    t === 'NOT IN ORACLE' ||
+    /PENDING|AWAITING|ACKNOWLED|APPROVAL|NEGOTIAT|REQUISITION|INCOMPLETE|REQUIRES|IN PROCESS/.test(t)
   ) {
     return 'open';
   }
-  if (t.startsWith('CLOSED') || t === 'FINALLY CLOSED') return 'closed';
   return 'other';
+}
+
+export function isPendingStatus(status: string): boolean {
+  return statusGroup(status) === 'open';
 }
 
 export function formatStatus(status: string): string {
@@ -296,8 +310,8 @@ export function statusTone(raw: string): StatusTone {
   if (!s) return 'neutral';
   if (/CANCEL|WITHDRAWN|REJECT|VOID|DELETED/.test(s)) return 'red';
   if (/REQUISITION|NEGOTIAT|DRAFT|RFQ|NOT IN ORACLE/.test(s)) return 'violet';
-  if (/PENDING|INCOMPLETE|REQUIRES|IN PROCESS|PAST DUE|LATE|HOLD/.test(s)) return 'amber';
-  if (/CLOSED|FINALLY CLOSED|RECEIVED|COMPLET/.test(s)) return 'green';
+  if (/PENDING|AWAITING|ACKNOWLED|INCOMPLETE|REQUIRES|IN PROCESS|PAST DUE|LATE|HOLD/.test(s)) return 'amber';
+  if (/CLOSED|FINALLY CLOSED|RECEIVED|COMPLET/.test(s)) return 'neutral';
   if (/OPEN|APPROVED|ORDERED/.test(s)) return 'blue';
   return 'neutral';
 }
@@ -362,6 +376,7 @@ export function orgLabel(orgCode: string, structure: AccountStructure): string {
 
 export function primaryOrgBadge(r: PoRecord): { code: string; label: string; tone: string } {
   if (r.amosOnly) return { code: 'AMOS', label: 'AMOS only', tone: 'violet' };
+  if (r.area.o90?.codes.length) return { code: '90', label: '90 Environmental Offloads', tone: 'green' };
   if (r.area.capital?.codes.length) return { code: 'CapEx', label: 'CapEx', tone: 'amber' };
   for (const org of MARINE_OPS_ORGS) {
     if (r.area[`o${org}`]?.codes.length) {

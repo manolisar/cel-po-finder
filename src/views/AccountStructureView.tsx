@@ -91,7 +91,7 @@ export const AccountStructureView: React.FC = () => {
       </div>
 
       {/* Interactive 5-Segment Decoder */}
-      <div className="studio-panel rounded-2xl p-4">
+      <div className="studio-panel rounded-xl p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-[14px] font-bold" style={{ color: 'var(--ink)' }}>
             Interactive Account Decoder
@@ -164,7 +164,7 @@ export const AccountStructureView: React.FC = () => {
       )}
 
       {/* Reference Tables */}
-      <div className="studio-panel overflow-hidden rounded-2xl">
+      <div className="studio-panel overflow-hidden rounded-xl">
         <div
           className="flex flex-wrap items-center justify-between gap-2 border-b p-3"
           style={{ borderColor: 'var(--border)', background: 'var(--surface-2)' }}
@@ -361,7 +361,7 @@ const SegCard: React.FC<{ label: string; code: string; name: string; warn?: bool
       borderColor: warn ? 'var(--st-amber-bd)' : 'var(--border)',
     }}
   >
-    <div className="text-[10.5px] font-bold uppercase" style={{ color: 'var(--ink-3)' }}>
+    <div className="text-[11px] font-semibold uppercase" style={{ color: 'var(--ink-3)' }}>
       {label}
     </div>
     <div className="font-mono-code mt-0.5 text-[14px] font-bold" style={{ color: 'var(--ink)' }}>
@@ -377,7 +377,7 @@ const RollupCard: React.FC<{
   title: string;
   items: Array<{ label: string; usd: number; pos: number }>;
 }> = ({ title, items }) => (
-  <div className="studio-panel rounded-2xl p-3.5">
+  <div className="studio-panel rounded-xl p-3.5">
     <h4 className="text-[13px] font-bold" style={{ color: 'var(--ink)' }}>
       {title}
     </h4>

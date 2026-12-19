@@ -11,6 +11,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   PieChart,
+  Recycle,
   Shield,
   Wrench,
   XCircle,
@@ -34,14 +35,15 @@ const ORDER_ITEMS: NavItemDef[] = [
   { key: 'o3033', code: '3033', label: 'Hotel Tech & Refurb.', icon: Building2 },
   { key: 'o3036', code: '3036', label: 'Riding Crew', icon: HardHat },
   { key: 'o3213', code: '3213', label: 'Global Security Ops', icon: Shield },
+  { key: 'o90', code: '90', label: 'Environmental Offloads', icon: Recycle },
   { key: 'capital', code: 'CapEx', label: 'Capital & Projects', icon: FolderKanban },
   { key: 'others', code: 'Other', label: 'Other Orgs', icon: Layers },
 ];
 
 const TOOL_ITEMS: NavItemDef[] = [
   { key: 'gmo', code: 'GMO', label: 'OpEx GMO', icon: PieChart },
-  { key: 'acheck', code: 'Audit', label: 'Account check', icon: ClipboardCheck },
-  { key: 'cancelled', code: 'Void', label: 'Cancelled', icon: XCircle },
+  { key: 'acheck', code: 'Check', label: 'Account check', icon: ClipboardCheck },
+  { key: 'cancelled', code: 'Canc', label: 'Cancelled', icon: XCircle },
   { key: 'structure', code: 'Chart', label: 'Account structure', icon: BookOpen },
 ];
 
@@ -67,6 +69,7 @@ export const Sidebar: React.FC = () => {
       'o3033',
       'o3036',
       'o3213',
+      'o90',
       'capital',
       'others',
     ];
@@ -86,8 +89,9 @@ export const Sidebar: React.FC = () => {
     const isDanger = item.key === 'cancelled';
     const disabled = !hasData && item.key !== 'structure';
     const count = counts[item.key];
+    const isNumericOrg = /^o\d/.test(item.key);
     const orgName =
-      item.key.startsWith('o') && structure.orgs[item.code]?.name
+      isNumericOrg && structure.orgs[item.code]?.name
         ? structure.orgs[item.code].name
         : item.label;
 
@@ -101,9 +105,13 @@ export const Sidebar: React.FC = () => {
         type="button"
         disabled={disabled}
         onClick={() => setArea(item.key)}
+        aria-label={sidebarCollapsed ? `${item.code} ${orgName}` : undefined}
+        aria-current={active ? 'page' : undefined}
         title={sidebarCollapsed ? `${item.code} — ${orgName}` : undefined}
-        className={`group relative flex w-full items-center rounded-xl transition-all disabled:cursor-not-allowed disabled:opacity-45 ${
-          active ? 'studio-tab-active' : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
+        className={`group relative flex w-full items-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
+          active ? '' : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
+        } ${
+          !active && hasData && count === 0 ? 'opacity-55 hover:opacity-90' : ''
         } ${
           sidebarCollapsed
             ? 'flex-col justify-center gap-0.5 px-1 py-2'
@@ -122,22 +130,22 @@ export const Sidebar: React.FC = () => {
         >
           <Icon className="h-4 w-4 shrink-0" />
           {sidebarCollapsed ? (
-            <span className="font-mono-code text-[10px] font-semibold leading-tight">
+            <span className="font-mono-code text-[11px] font-medium leading-tight">
               {item.code}
             </span>
           ) : (
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                {!isTool && item.key.startsWith('o') && (
+                {!isTool && isNumericOrg && (
                   <span
-                    className="font-mono-code text-[11.5px] font-bold"
+                    className="font-mono-code text-[12px] font-semibold"
                     style={{ color: active ? activeFg : 'var(--ink)' }}
                   >
                     {item.code}
                   </span>
                 )}
                 <span
-                  className={`truncate text-[13px] ${isDanger ? 'font-bold' : 'font-medium'}`}
+                  className={`truncate text-[13px] ${active || isDanger ? 'font-semibold' : 'font-normal'}`}
                   style={{ color: active ? activeFg : isDanger ? 'var(--st-red-fg)' : 'var(--ink)' }}
                 >
                   {orgName}
@@ -149,7 +157,7 @@ export const Sidebar: React.FC = () => {
 
         {!sidebarCollapsed && typeof count === 'number' && (hasData || item.key === 'structure') && (
           <span
-            className="font-mono-code shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums"
+            className="shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-medium tabular-nums"
             style={{
               background: active
                 ? 'var(--surface)'
@@ -168,7 +176,7 @@ export const Sidebar: React.FC = () => {
 
   return (
     <aside
-      className="no-print sticky top-[66px] flex h-[calc(100vh-78px)] shrink-0 flex-col justify-between rounded-[14px] p-2.5 transition-[width] duration-200 studio-panel"
+      className="no-print flex h-full shrink-0 flex-col justify-between rounded-xl p-2 transition-[width] duration-200 studio-panel"
       style={{
         width: sidebarCollapsed ? 84 : 264,
       }}
@@ -178,7 +186,7 @@ export const Sidebar: React.FC = () => {
         <div>
           {!sidebarCollapsed && (
             <div
-              className="mb-1.5 flex items-center gap-1.5 px-2.5 text-[10.5px] font-bold tracking-wider uppercase"
+              className="mb-1.5 flex items-center gap-1.5 px-2.5 text-[11px] font-semibold tracking-wider uppercase"
               style={{ color: 'var(--ink-3)' }}
             >
               <LayoutGrid className="h-3 w-3" />
@@ -192,7 +200,7 @@ export const Sidebar: React.FC = () => {
         <div className="border-t pt-3" style={{ borderColor: 'var(--border)' }}>
           {!sidebarCollapsed && (
             <div
-              className="mb-1.5 px-2.5 text-[10.5px] font-bold tracking-wider uppercase"
+              className="mb-1.5 px-2.5 text-[11px] font-semibold tracking-wider uppercase"
               style={{ color: 'var(--ink-3)' }}
             >
               Tools
@@ -206,6 +214,7 @@ export const Sidebar: React.FC = () => {
       <div className="border-t pt-2" style={{ borderColor: 'var(--border)' }}>
         <button
           type="button"
+          aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar to icon rail'}
           onClick={toggleSidebar}
           className={`flex w-full items-center rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition-colors hover:opacity-85 ${
             sidebarCollapsed ? 'justify-center' : 'justify-between'

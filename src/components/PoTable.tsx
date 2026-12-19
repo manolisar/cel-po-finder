@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {
   ArrowDown,
@@ -28,9 +28,6 @@ interface PoTableProps {
   crossOrgActive: boolean;
 }
 
-const GRID_COLS =
-  '26px 32px 90px 126px 126px minmax(210px, 1.8fr) minmax(136px, 1fr) 112px 164px 86px 104px';
-
 export const PoTable: React.FC<PoTableProps> = ({ items, crossOrgActive }) => {
   const {
     sort,
@@ -42,12 +39,57 @@ export const PoTable: React.FC<PoTableProps> = ({ items, crossOrgActive }) => {
     inspectedKey,
     openInspector,
     focusPo,
+    cmdkOpen,
     showToast,
     structure,
+    hiddenColumns,
   } = usePoStore();
 
+  const showShip = !hiddenColumns.includes('ship');
+  const showAmos = !hiddenColumns.includes('amos');
+  const showSupplier = !hiddenColumns.includes('supplier');
+  const showAccount = !hiddenColumns.includes('account');
+  const showStatus = !hiddenColumns.includes('status');
+  const showDate = !hiddenColumns.includes('date');
+
+  const { gridCols, minTableWidth } = useMemo(() => {
+    const tracks: string[] = ['24px', '28px'];
+    let minW = 24 + 28;
+    if (showShip) {
+      tracks.push('84px');
+      minW += 84;
+    }
+    tracks.push('112px'); // Oracle PO (pinned)
+    minW += 112;
+    if (showAmos) {
+      tracks.push('112px');
+      minW += 112;
+    }
+    tracks.push('minmax(175px, 1.8fr)'); // Title (pinned)
+    minW += 175;
+    if (showSupplier) {
+      tracks.push('minmax(115px, 1fr)');
+      minW += 115;
+    }
+    if (showAccount) {
+      tracks.push('98px');
+      minW += 98;
+    }
+    if (showStatus) {
+      tracks.push('128px');
+      minW += 128;
+    }
+    if (showDate) {
+      tracks.push('78px');
+      minW += 78;
+    }
+    tracks.push('94px'); // USD (pinned)
+    minW += 94;
+    return { gridCols: tracks.join(' '), minTableWidth: minW };
+  }, [showShip, showAmos, showSupplier, showAccount, showStatus, showDate]);
+
   const parentRef = useRef<HTMLDivElement>(null);
-  const rowHeight = density === 'compact' ? 40 : 54;
+  const rowHeight = density === 'compact' ? 38 : 48;
 
   const virtualizer = useVirtualizer({
     count: items.length,
@@ -71,36 +113,49 @@ export const PoTable: React.FC<PoTableProps> = ({ items, crossOrgActive }) => {
     }
   }, [inspectedKey, items, virtualizer]);
 
-  // Keyboard navigation for expanded row: ↑ / ↓ step to prev/next row, Esc collapses
+  // Keyboard navigation for expanded row: Esc collapses (guarded when command palette is open)
   useEffect(() => {
-    if (!inspectedKey) return;
-    const currentIdx = items.findIndex((x) => x.po.key === inspectedKey);
+    if (!inspectedKey || cmdkOpen) return;
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.key === 'Escape') {
         openInspector(null);
-      } else if (e.key === 'ArrowDown' && currentIdx >= 0 && currentIdx < items.length - 1) {
-        e.preventDefault();
-        openInspector(items[currentIdx + 1].po.key);
-      } else if (e.key === 'ArrowUp' && currentIdx > 0) {
-        e.preventDefault();
-        openInspector(items[currentIdx - 1].po.key);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [inspectedKey, items, openInspector]);
+  }, [inspectedKey, cmdkOpen, openInspector]);
+
+  const focusRowAtIndex = (nextIdx: number) => {
+    if (nextIdx < 0 || nextIdx >= items.length) return;
+    const targetKey = items[nextIdx].po.key;
+    virtualizer.scrollToIndex(nextIdx, { align: 'auto' });
+    requestAnimationFrame(() => {
+      const el = parentRef.current?.querySelector<HTMLElement>(
+        `[data-row-key="${CSS.escape(targetKey)}"]`
+      );
+      el?.focus();
+    });
+  };
 
   const selSet = new Set(selectedKeys);
-  const allVisibleSelected =
-    items.length > 0 && items.every((x) => selSet.has(x.po.key));
+  const visibleSelectedCount = items.reduce(
+    (n, x) => n + (selSet.has(x.po.key) ? 1 : 0),
+    0
+  );
+  const allVisibleSelected = items.length > 0 && visibleSelectedCount === items.length;
+  const someVisibleSelected =
+    visibleSelectedCount > 0 && visibleSelectedCount < items.length;
 
   const toggleAll = () => {
+    const visibleKeySet = new Set(items.map((x) => x.po.key));
     if (allVisibleSelected) {
-      setSelectedKeys([]);
+      setSelectedKeys(selectedKeys.filter((k) => !visibleKeySet.has(k)));
     } else {
-      setSelectedKeys(items.map((x) => x.po.key));
+      const merged = new Set(selectedKeys);
+      for (const x of items) merged.add(x.po.key);
+      setSelectedKeys([...merged]);
     }
   };
 
@@ -125,7 +180,7 @@ export const PoTable: React.FC<PoTableProps> = ({ items, crossOrgActive }) => {
       <button
         type="button"
         onClick={() => setSort(key)}
-        className={`inline-flex items-center gap-1 text-[11.5px] font-bold tracking-wide uppercase transition-colors hover:opacity-100 ${
+        className={`inline-flex items-center gap-1 text-[11px] font-semibold tracking-wide uppercase transition-colors hover:opacity-100 ${
           align === 'right' ? 'justify-end' : 'justify-start'
         }`}
         style={{ color: active ? 'var(--accent)' : 'var(--ink-3)' }}
@@ -151,7 +206,7 @@ export const PoTable: React.FC<PoTableProps> = ({ items, crossOrgActive }) => {
           No purchase orders match these filters
         </p>
         <p className="mt-1 text-[12.5px]" style={{ color: 'var(--ink-3)' }}>
-          Try broadening your search, switching to All orgs, or resetting active filters.
+          Try broadening your search, changing the status filter, or resetting active filters.
         </p>
       </div>
     );
@@ -159,51 +214,68 @@ export const PoTable: React.FC<PoTableProps> = ({ items, crossOrgActive }) => {
 
   return (
     <div
-      className="studio-panel overflow-hidden rounded-xl"
+      role="grid"
+      aria-label="Purchase orders"
+      aria-rowcount={items.length}
+      className="studio-panel flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl"
     >
-      <div className="overflow-x-auto">
-        <div className="min-w-[1100px]">
+      <div className="flex min-h-0 flex-1 flex-col overflow-x-auto">
+        <div className="flex min-h-0 flex-1 flex-col" style={{ minWidth: minTableWidth }}>
           {/* Sticky Header */}
           <div
-            className="grid items-center border-b px-3 py-2"
+            role="row"
+            className="grid shrink-0 items-center border-b px-3 py-1.5"
             style={{
-              gridTemplateColumns: GRID_COLS,
+              gridTemplateColumns: gridCols,
               background: 'var(--surface-2)',
               borderColor: 'var(--border)',
             }}
           >
-            <div />
-            <div className="flex items-center justify-center">
+            <div role="columnheader" aria-label="Expand" />
+            <div role="columnheader" className="flex items-center justify-center">
               <button
                 type="button"
+                role="checkbox"
+                aria-checked={
+                  allVisibleSelected ? 'true' : someVisibleSelected ? 'mixed' : 'false'
+                }
                 aria-label="Select all visible rows"
                 onClick={toggleAll}
                 className="flex h-4 w-4 items-center justify-center rounded border"
                 style={{
-                  background: allVisibleSelected ? 'var(--accent)' : 'var(--surface)',
-                  borderColor: allVisibleSelected ? 'var(--accent)' : 'var(--border-strong)',
+                  background:
+                    allVisibleSelected || someVisibleSelected
+                      ? 'var(--accent-solid)'
+                      : 'var(--surface)',
+                  borderColor:
+                    allVisibleSelected || someVisibleSelected
+                      ? 'var(--accent-solid)'
+                      : 'var(--border-strong)',
                   color: '#fff',
                 }}
               >
-                {allVisibleSelected && <Check className="h-3 w-3 stroke-[3]" />}
+                {allVisibleSelected ? (
+                  <Check className="h-3 w-3 stroke-[3]" />
+                ) : someVisibleSelected ? (
+                  <span className="h-0.5 w-2 rounded-full bg-white" />
+                ) : null}
               </button>
             </div>
-            <div>{renderSortBtn('ship', 'Ship')}</div>
-            <div>{renderSortBtn('po', 'Oracle PO')}</div>
-            <div>{renderSortBtn('amos', 'AMOS #')}</div>
-            <div>{renderSortBtn('title', 'Title / Line items')}</div>
-            <div>{renderSortBtn('supplier', 'Supplier')}</div>
-            <div>{renderSortBtn('account', 'Account')}</div>
-            <div>{renderSortBtn('status', 'Status')}</div>
-            <div>{renderSortBtn('date', 'Date')}</div>
-            <div className="text-right">{renderSortBtn('amount', 'USD', 'right')}</div>
+            {showShip && <div role="columnheader">{renderSortBtn('ship', 'Ship')}</div>}
+            <div role="columnheader">{renderSortBtn('po', 'Oracle PO')}</div>
+            {showAmos && <div role="columnheader">{renderSortBtn('amos', 'AMOS #')}</div>}
+            <div role="columnheader">{renderSortBtn('title', 'Title / Line items')}</div>
+            {showSupplier && <div role="columnheader">{renderSortBtn('supplier', 'Supplier')}</div>}
+            {showAccount && <div role="columnheader">{renderSortBtn('account', 'Account')}</div>}
+            {showStatus && <div role="columnheader">{renderSortBtn('status', 'Status')}</div>}
+            {showDate && <div role="columnheader">{renderSortBtn('date', 'Date')}</div>}
+            <div role="columnheader" className="text-right">{renderSortBtn('amount', 'USD', 'right')}</div>
           </div>
 
           {/* Virtualized Rows with Dynamic Inline Expansion */}
           <div
             ref={parentRef}
-            className="overflow-y-auto"
-            style={{ maxHeight: 'calc(100vh - 320px)', minHeight: 360 }}
+            className="min-h-[200px] flex-1 overflow-y-auto"
           >
             <div
               style={{
@@ -248,10 +320,28 @@ export const PoTable: React.FC<PoTableProps> = ({ items, crossOrgActive }) => {
                   >
                     {/* Summary Row */}
                     <div
+                      role="row"
+                      tabIndex={0}
+                      data-row-key={r.key}
+                      aria-expanded={isExpanded}
+                      aria-selected={isSelected}
                       onClick={() => openInspector(isExpanded ? null : r.key)}
+                      onKeyDown={(e) => {
+                        if (e.target !== e.currentTarget) return;
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          openInspector(isExpanded ? null : r.key);
+                        } else if (e.key === 'ArrowDown') {
+                          e.preventDefault();
+                          focusRowAtIndex(vRow.index + 1);
+                        } else if (e.key === 'ArrowUp') {
+                          e.preventDefault();
+                          focusRowAtIndex(vRow.index - 1);
+                        }
+                      }}
                       style={{
                         minHeight: rowHeight,
-                        gridTemplateColumns: GRID_COLS,
+                        gridTemplateColumns: gridCols,
                         background: isExpanded
                           ? 'var(--accent-soft)'
                           : isSelected
@@ -270,31 +360,35 @@ export const PoTable: React.FC<PoTableProps> = ({ items, crossOrgActive }) => {
                       </div>
 
                       {/* Checkbox */}
-                      <div
-                        className="flex items-center justify-center"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleSelectRow(r.key);
-                        }}
-                      >
-                        <span
+                      <div className="flex items-center justify-center">
+                        <button
+                          type="button"
+                          role="checkbox"
+                          aria-checked={isSelected}
+                          aria-label={`Select order ${r.po}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleSelectRow(r.key);
+                          }}
                           className="flex h-4 w-4 items-center justify-center rounded border"
                           style={{
-                            background: isSelected ? 'var(--accent)' : 'transparent',
-                            borderColor: isSelected ? 'var(--accent)' : 'var(--border-strong)',
+                            background: isSelected ? 'var(--accent-solid)' : 'transparent',
+                            borderColor: isSelected ? 'var(--accent-solid)' : 'var(--border-strong)',
                             color: '#fff',
                           }}
                         >
                           {isSelected && <Check className="h-3 w-3 stroke-[3]" />}
-                        </span>
+                        </button>
                       </div>
 
                       {/* Ship */}
-                      <div className="truncate pr-2 text-[12.5px] font-medium" style={{ color: 'var(--ink)' }}>
-                        {shipName(r.vessel)}
-                      </div>
+                      {showShip && (
+                        <div className="truncate pr-2 text-[12.5px] font-medium" style={{ color: 'var(--ink)' }}>
+                          {shipName(r.vessel)}
+                        </div>
+                      )}
 
-                      {/* Oracle PO # + hover copy */}
+                      {/* Oracle PO # + hover/focus copy */}
                       <div className="flex min-w-0 items-center gap-1 pr-2">
                         <span
                           className="font-mono-code truncate text-[12px] font-semibold"
@@ -305,47 +399,51 @@ export const PoTable: React.FC<PoTableProps> = ({ items, crossOrgActive }) => {
                         </span>
                         <button
                           type="button"
+                          aria-label={`Copy PO ${r.po}`}
                           onClick={(e) => copyOne(e, r.po, 'PO #')}
-                          className="shrink-0 rounded p-0.5 opacity-0 transition-opacity hover:bg-black/10 group-hover:opacity-100 dark:hover:bg-white/10"
+                          className="shrink-0 rounded p-0.5 opacity-35 transition-opacity hover:bg-black/10 focus:opacity-100 group-hover:opacity-100 dark:hover:bg-white/10"
                           title="Copy PO #"
                         >
                           <Copy className="h-3 w-3" style={{ color: 'var(--ink-3)' }} />
                         </button>
                       </div>
 
-                      {/* AMOS # + hover copy */}
-                      <div className="flex min-w-0 items-center gap-1 pr-2">
-                        {r.amos ? (
-                          <>
-                            <span
-                              className="font-mono-code truncate text-[12px]"
-                              style={{ color: 'var(--ink-2)' }}
-                              title={r.amos}
-                            >
-                              {r.amos}
+                      {/* AMOS # + hover/focus copy */}
+                      {showAmos && (
+                        <div className="flex min-w-0 items-center gap-1 pr-2">
+                          {r.amos ? (
+                            <>
+                              <span
+                                className="font-mono-code truncate text-[12px]"
+                                style={{ color: 'var(--ink-2)' }}
+                                title={r.amos}
+                              >
+                                {r.amos}
+                              </span>
+                              <button
+                                type="button"
+                                aria-label={`Copy AMOS ${r.amos}`}
+                                onClick={(e) => copyOne(e, r.amos, 'AMOS #')}
+                                className="shrink-0 rounded p-0.5 opacity-35 transition-opacity hover:bg-black/10 focus:opacity-100 group-hover:opacity-100 dark:hover:bg-white/10"
+                                title="Copy AMOS #"
+                              >
+                                <Copy className="h-3 w-3" style={{ color: 'var(--ink-3)' }} />
+                              </button>
+                            </>
+                          ) : (
+                            <span className="text-[12px]" style={{ color: 'var(--ink-3)' }}>
+                              —
                             </span>
-                            <button
-                              type="button"
-                              onClick={(e) => copyOne(e, r.amos, 'AMOS #')}
-                              className="shrink-0 rounded p-0.5 opacity-0 transition-opacity hover:bg-black/10 group-hover:opacity-100 dark:hover:bg-white/10"
-                              title="Copy AMOS #"
-                            >
-                              <Copy className="h-3 w-3" style={{ color: 'var(--ink-3)' }} />
-                            </button>
-                          </>
-                        ) : (
-                          <span className="text-[12px]" style={{ color: 'var(--ink-3)' }}>
-                            —
-                          </span>
-                        )}
-                      </div>
+                          )}
+                        </div>
+                      )}
 
                       {/* Title + optional org badge + line count */}
                       <div className="min-w-0 pr-3">
                         <div className="flex items-center gap-1.5">
                           {orgBadge && (
                             <span
-                              className={`st-pill st-${orgBadge.tone} shrink-0 !px-1.5 !py-0 !text-[10px]`}
+                              className={`st-pill st-${orgBadge.tone} shrink-0 !px-1.5 !py-0 !text-[11px]`}
                             >
                               {orgBadge.code}
                             </span>
@@ -361,18 +459,24 @@ export const PoTable: React.FC<PoTableProps> = ({ items, crossOrgActive }) => {
                           </span>
                         </div>
                         {density === 'comfortable' && (
-                          <div className="flex items-center gap-2 text-[11.5px]" style={{ color: 'var(--ink-3)' }}>
+                          <div className="flex items-center gap-2 text-[12px]" style={{ color: 'var(--ink-3)' }}>
                             <span>
                               {r.lines} {r.lines === 1 ? 'line' : 'lines'}
                             </span>
                             {r.lateAny && (
-                              <span className="inline-flex items-center gap-0.5 font-semibold text-amber-600 dark:text-amber-400">
+                              <span
+                                className="inline-flex items-center gap-0.5 font-semibold"
+                                style={{ color: 'var(--st-amber-fg)' }}
+                              >
                                 <AlertCircle className="h-3 w-3" />
                                 {r.lateAny.days}d past due
                               </span>
                             )}
                             {r.amosDiff.length > 0 && (
-                              <span className="truncate text-violet-600 dark:text-violet-400">
+                              <span
+                                className="truncate"
+                                style={{ color: 'var(--st-violet-fg)' }}
+                              >
                                 · {r.amosDiff[0].text}
                               </span>
                             )}
@@ -381,51 +485,59 @@ export const PoTable: React.FC<PoTableProps> = ({ items, crossOrgActive }) => {
                       </div>
 
                       {/* Supplier */}
-                      <div
-                        className="truncate pr-2 text-[12.5px]"
-                        style={{ color: 'var(--ink-2)' }}
-                        title={r.supplier}
-                      >
-                        {r.supplier || '—'}
-                      </div>
+                      {showSupplier && (
+                        <div
+                          className="truncate pr-2 text-[12.5px]"
+                          style={{ color: 'var(--ink-2)' }}
+                          title={r.supplier}
+                        >
+                          {r.supplier || '—'}
+                        </div>
+                      )}
 
                       {/* Account */}
-                      <div className="min-w-0 pr-2" title={acctDesc || row.primaryNat}>
-                        <div className="font-mono-code truncate text-[12px] font-semibold" style={{ color: 'var(--ink)' }}>
-                          {row.primaryNat || '—'}
-                          {row.nats.length > 1 && (
-                            <span className="ml-1 text-[10.5px] font-normal" style={{ color: 'var(--ink-3)' }}>
-                              +{row.nats.length - 1}
-                            </span>
+                      {showAccount && (
+                        <div className="min-w-0 pr-2" title={acctDesc || row.primaryNat}>
+                          <div className="font-mono-code truncate text-[12px] font-semibold" style={{ color: 'var(--ink)' }}>
+                            {row.primaryNat || '—'}
+                            {row.nats.length > 1 && (
+                              <span className="ml-1 text-[11px] font-normal" style={{ color: 'var(--ink-3)' }}>
+                                +{row.nats.length - 1}
+                              </span>
+                            )}
+                          </div>
+                          {density === 'comfortable' && acctDesc && (
+                            <div className="truncate text-[11px]" style={{ color: 'var(--ink-3)' }}>
+                              {acctDesc}
+                            </div>
                           )}
                         </div>
-                        {density === 'comfortable' && acctDesc && (
-                          <div className="truncate text-[11px]" style={{ color: 'var(--ink-3)' }}>
-                            {acctDesc}
-                          </div>
-                        )}
-                      </div>
+                      )}
 
                       {/* Status Pill */}
-                      <div className="flex min-w-0 items-center overflow-hidden pr-2">
-                        <span
-                          className={`st-pill st-${tone}`}
-                          title={formatStatus(r.status)}
-                        >
-                          <span className="st-pill-text">{formatStatus(r.status)}</span>
-                        </span>
-                      </div>
+                      {showStatus && (
+                        <div className="flex min-w-0 items-center overflow-hidden pr-2">
+                          <span
+                            className={`st-pill st-${tone}`}
+                            title={formatStatus(r.status)}
+                          >
+                            <span className="st-pill-text">{formatStatus(r.status)}</span>
+                          </span>
+                        </div>
+                      )}
 
                       {/* Date */}
-                      <div
-                        className="font-mono-code text-[12px] tabular-nums"
-                        style={{ color: 'var(--ink-2)' }}
-                      >
-                        {formatDateShort(r.date)}
-                      </div>
+                      {showDate && (
+                        <div
+                          className="text-[12px] tabular-nums"
+                          style={{ color: 'var(--ink-2)' }}
+                        >
+                          {formatDateShort(r.date)}
+                        </div>
+                      )}
 
                       {/* Amount USD */}
-                      <div className="text-right font-mono-code text-[12.5px] font-semibold tabular-nums">
+                      <div className="text-right text-[12.5px] font-semibold tabular-nums">
                         {amosEstLabel ? (
                           <span
                             className="italic font-normal"

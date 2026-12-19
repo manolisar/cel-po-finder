@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Download, Search } from 'lucide-react';
 import { usePoStore } from '../store/usePoStore';
 import { runAccountCheck, type AccountCheckLevel } from '../engines/marineCheck';
@@ -6,14 +6,25 @@ import { exportAccountCheckToExcel } from '../engines/excelExport';
 import { formatDateShort, formatUsd, shipName } from '../parsers/helpers';
 import { PoDetailPanel } from '../components/PoDetailPanel';
 
-export const AccountCheckView: React.FC = () => {
-  const { rows, selectedShips, dateRange, structure, reviews, setReview } =
+interface AccountCheckViewProps {
+  onRegisterExporter?: (fn: (() => void) | null) => void;
+}
+
+const PAGE_SIZE = 200;
+
+export const AccountCheckView: React.FC<AccountCheckViewProps> = ({ onRegisterExporter }) => {
+  const { rows, selectedShips, dateRange, structure, reviews, setReview, showToast } =
     usePoStore();
 
   const [levelFilter, setLevelFilter] = useState<'all' | AccountCheckLevel>('all');
   const [verdictFilter, setVerdictFilter] = useState<'all' | 'unreviewed' | 'miscoded' | 'ok' | 'later'>('all');
   const [q, setQ] = useState('');
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
+  const [displayLimit, setDisplayLimit] = useState(PAGE_SIZE);
+
+  useEffect(() => {
+    setDisplayLimit(PAGE_SIZE);
+  }, [levelFilter, verdictFilter, q, selectedShips, dateRange]);
 
   const audit = useMemo(
     () => runAccountCheck(rows, selectedShips, dateRange, structure),
@@ -35,7 +46,11 @@ export const AccountCheckView: React.FC = () => {
     });
   }, [audit.items, levelFilter, verdictFilter, q, reviews]);
 
-  const handleExport = () => {
+  const handleExport = useCallback(() => {
+    if (!visible.length) {
+      showToast('No flagged POs to export in current view');
+      return;
+    }
     exportAccountCheckToExcel(
       visible.map((x) => ({
         po: x.po,
@@ -48,7 +63,12 @@ export const AccountCheckView: React.FC = () => {
         review: reviews[x.po.key],
       }))
     );
-  };
+  }, [visible, reviews, showToast]);
+
+  useEffect(() => {
+    onRegisterExporter?.(handleExport);
+    return () => onRegisterExporter?.(null);
+  }, [onRegisterExporter, handleExport]);
 
   const pillTone = (lvl: AccountCheckLevel) => {
     if (lvl === 'high' || lvl === 'orgmix') return 'st-red';
@@ -62,7 +82,7 @@ export const AccountCheckView: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-[18px] font-bold tracking-tight" style={{ color: 'var(--ink)' }}>
-            Account Check — MarineCheck Audit
+            Account check
           </h2>
           <p className="text-[12.5px]" style={{ color: 'var(--ink-3)' }}>
             Flags Hotel Technical (631xxx / 625108) POs likely belonging to Marine, Hotel Ops (X), Non-TGSC, or Org/Location mismatches. Verdicts save locally.
@@ -127,30 +147,38 @@ export const AccountCheckView: React.FC = () => {
           />
         </div>
 
-        <select
-          aria-label="Filter by review verdict"
-          value={verdictFilter}
-          onChange={(e) =>
-            setVerdictFilter(e.target.value as 'all' | 'unreviewed' | 'miscoded' | 'ok' | 'later')
-          }
-          className="h-9 rounded-lg border px-2.5 text-[12.5px] font-medium"
-          style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--ink)' }}
-        >
-          <option value="all">All review states</option>
-          <option value="unreviewed">Unreviewed</option>
-          <option value="miscoded">Marked Miscoded</option>
-          <option value="ok">Marked OK</option>
-          <option value="later">Marked Later</option>
-        </select>
+        <div className="relative">
+          <select
+            aria-label="Filter by review verdict"
+            value={verdictFilter}
+            onChange={(e) =>
+              setVerdictFilter(e.target.value as 'all' | 'unreviewed' | 'miscoded' | 'ok' | 'later')
+            }
+            className="studio-select h-9 rounded-lg border px-2.5 text-[12.5px] font-medium"
+            style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--ink)' }}
+          >
+            <option value="all">All review states</option>
+            <option value="unreviewed">Unreviewed</option>
+            <option value="miscoded">Marked Miscoded</option>
+            <option value="ok">Marked OK</option>
+            <option value="later">Marked Later</option>
+          </select>
+          <ChevronDown
+            className="pointer-events-none absolute top-1/2 right-2 h-3.5 w-3.5 -translate-y-1/2 opacity-70"
+            style={{ color: 'var(--ink-2)' }}
+          />
+        </div>
 
-        <span className="font-mono-code text-[12px] font-semibold tabular-nums" style={{ color: 'var(--ink-2)' }}>
-          {visible.length} flagged · {formatUsd(visible.reduce((s, x) => s + x.usd, 0))}
+        <span className="text-[12px] font-semibold tabular-nums" style={{ color: 'var(--ink-2)' }}>
+          {visible.length} flagged
+          {visible.length > displayLimit ? ` (showing ${displayLimit})` : ''} ·{' '}
+          {formatUsd(visible.reduce((s, x) => s + x.usd, 0))}
         </span>
       </div>
 
       {/* Flagged Cards */}
       <div className="space-y-2.5">
-        {visible.slice(0, 200).map((item) => {
+        {visible.slice(0, displayLimit).map((item) => {
           const rv = reviews[item.po.key];
           const isExpanded = expandedKey === item.po.key;
           const toggleExpand = () =>
@@ -207,8 +235,9 @@ export const AccountCheckView: React.FC = () => {
                       <>
                         {' '}
                         → Suggested:{' '}
-                        <strong className="font-mono-code" style={{ color: 'var(--st-green-fg)' }}>
-                          {item.suggestedAccount} {item.suggestedName}
+                        <strong style={{ color: 'var(--st-green-fg)' }}>
+                          <span className="font-mono-code">{item.suggestedAccount}</span>{' '}
+                          {item.suggestedName}
                         </strong>
                       </>
                     )}
@@ -290,6 +319,40 @@ export const AccountCheckView: React.FC = () => {
             </div>
           );
         })}
+
+        {visible.length > displayLimit && (
+          <div
+            className="studio-panel flex flex-wrap items-center justify-between gap-2 rounded-xl px-4 py-3 text-[12.5px]"
+            style={{ color: 'var(--ink-2)' }}
+          >
+            <span>
+              Showing <strong className="font-mono-code">{displayLimit}</strong> of{' '}
+              <strong className="font-mono-code">{visible.length}</strong> flagged POs
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setDisplayLimit((n) => Math.min(visible.length, n + PAGE_SIZE))}
+                className="rounded-lg border px-3 py-1 text-[12px] font-semibold transition-colors"
+                style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--ink)' }}
+              >
+                Show {Math.min(PAGE_SIZE, visible.length - displayLimit)} more
+              </button>
+              <button
+                type="button"
+                onClick={() => setDisplayLimit(visible.length)}
+                className="rounded-lg border px-3 py-1 text-[12px] font-semibold transition-colors"
+                style={{
+                  background: 'var(--accent-soft)',
+                  borderColor: 'var(--accent-border)',
+                  color: 'var(--accent)',
+                }}
+              >
+                Show all ({visible.length})
+              </button>
+            </div>
+          </div>
+        )}
 
         {!visible.length && (
           <div className="studio-panel rounded-xl py-14 text-center text-[13px]" style={{ color: 'var(--ink-3)' }}>
