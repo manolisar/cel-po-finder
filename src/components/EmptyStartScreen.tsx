@@ -168,6 +168,16 @@ export const EmptyStartScreen: React.FC<EmptyStartScreenProps> = ({ onImportClic
             </p>
           </div>
         </div>
+
+        <p
+          className="mt-5 border-t pt-3.5 text-center text-[12px]"
+          style={{ borderColor: 'var(--border)', color: 'var(--ink-3)' }}
+        >
+          Created by:{' '}
+          <span className="font-medium" style={{ color: 'var(--ink-2)' }}>
+            Emmanouil Archontakis &amp; Theologos Raptopoulos + AI
+          </span>
+        </p>
       </div>
     </div>
   );

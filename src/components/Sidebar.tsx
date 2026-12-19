@@ -210,8 +210,8 @@ export const Sidebar: React.FC = () => {
         </div>
       </div>
 
-      {/* Footer Collapse Button */}
-      <div className="border-t pt-2" style={{ borderColor: 'var(--border)' }}>
+      {/* Footer Collapse Button + Attribution */}
+      <div className="space-y-2 border-t pt-2" style={{ borderColor: 'var(--border)' }}>
         <button
           type="button"
           aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar to icon rail'}
@@ -232,6 +232,13 @@ export const Sidebar: React.FC = () => {
             <PanelLeftClose className="h-4 w-4" />
           )}
         </button>
+
+        {!sidebarCollapsed && (
+          <div className="px-1.5 text-[11px] leading-snug" style={{ color: 'var(--ink-3)' }}>
+            <div className="font-medium">Created by:</div>
+            <div>Emmanouil Archontakis &amp; Theologos Raptopoulos + AI</div>
+          </div>
+        )}
       </div>
     </aside>
   );
