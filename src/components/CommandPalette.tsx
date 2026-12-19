@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Download,
   FileText,
+  Info,
   Moon,
   Navigation,
   Printer,
@@ -18,6 +19,7 @@ import type { NavAreaKey } from '../types/po';
 
 interface CommandPaletteProps {
   onExportCurrent: () => void;
+  onOpenAbout: () => void;
 }
 
 const NAV_TARGETS: Array<{ key: NavAreaKey; label: string; keywords: string }> = [
@@ -36,7 +38,10 @@ const NAV_TARGETS: Array<{ key: NavAreaKey; label: string; keywords: string }> =
   { key: 'structure', label: 'Tool: Account structure', keywords: 'account structure decoder chart' },
 ];
 
-export const CommandPalette: React.FC<CommandPaletteProps> = ({ onExportCurrent }) => {
+export const CommandPalette: React.FC<CommandPaletteProps> = ({
+  onExportCurrent,
+  onOpenAbout,
+}) => {
   const {
     cmdkOpen,
     setCmdkOpen,
@@ -215,6 +220,16 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ onExportCurrent 
           setCmdkOpen(false);
         },
       },
+      {
+        id: 'act:about',
+        title: 'About CEL PO Finder & credits',
+        subtitle: 'Read the app story, capabilities, and creators',
+        keywords: 'about credits created by story info version',
+        run: () => {
+          setCmdkOpen(false);
+          onOpenAbout();
+        },
+      },
     ];
 
     for (const act of actions) {
@@ -238,6 +253,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ onExportCurrent 
     theme,
     density,
     onExportCurrent,
+    onOpenAbout,
     focusPo,
     drillToPos,
     resetFilters,
@@ -376,6 +392,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ onExportCurrent 
                       <Sidebar className="h-4 w-4 shrink-0 opacity-75" />
                     ) : item.id === 'act:print' ? (
                       <Printer className="h-4 w-4 shrink-0 opacity-75" />
+                    ) : item.id === 'act:about' ? (
+                      <Info className="h-4 w-4 shrink-0 opacity-75" />
                     ) : (
                       <RotateCcw className="h-4 w-4 shrink-0 opacity-75" />
                     )}

@@ -6,15 +6,20 @@ import {
   Upload,
   BookOpen,
   AlertCircle,
+  Info,
 } from 'lucide-react';
 import { usePoStore } from '../store/usePoStore';
 import { supportsDirectoryPicker } from '../parsers/folderSync';
 
 interface EmptyStartScreenProps {
   onImportClick: () => void;
+  onOpenAbout: () => void;
 }
 
-export const EmptyStartScreen: React.FC<EmptyStartScreenProps> = ({ onImportClick }) => {
+export const EmptyStartScreen: React.FC<EmptyStartScreenProps> = ({
+  onImportClick,
+  onOpenAbout,
+}) => {
   const {
     importFiles,
     pickAndSyncFolder,
@@ -169,15 +174,20 @@ export const EmptyStartScreen: React.FC<EmptyStartScreenProps> = ({ onImportClic
           </div>
         </div>
 
-        <p
-          className="mt-5 border-t pt-3.5 text-center text-[12px]"
-          style={{ borderColor: 'var(--border)', color: 'var(--ink-3)' }}
+        <div
+          className="mt-5 flex justify-center border-t pt-3.5"
+          style={{ borderColor: 'var(--border)' }}
         >
-          Created by:{' '}
-          <span className="font-medium" style={{ color: 'var(--ink-2)' }}>
-            Emmanouil Archontakis &amp; Theologos Raptopoulos + AI
-          </span>
-        </p>
+          <button
+            type="button"
+            onClick={onOpenAbout}
+            className="inline-flex items-center gap-1.5 text-[12px] font-medium transition-colors hover:underline"
+            style={{ color: 'var(--ink-3)' }}
+          >
+            <Info className="h-3.5 w-3.5" />
+            About CEL PO Finder
+          </button>
+        </div>
       </div>
     </div>
   );

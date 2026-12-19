@@ -6,6 +6,7 @@ import {
   Cpu,
   FolderKanban,
   HardHat,
+  Info,
   Layers,
   LayoutGrid,
   PanelLeftClose,
@@ -47,7 +48,11 @@ const TOOL_ITEMS: NavItemDef[] = [
   { key: 'structure', code: 'Chart', label: 'Account structure', icon: BookOpen },
 ];
 
-export const Sidebar: React.FC = () => {
+interface SidebarProps {
+  onOpenAbout: () => void;
+}
+
+export const Sidebar: React.FC<SidebarProps> = ({ onOpenAbout }) => {
   const {
     rows,
     selectedShips,
@@ -210,8 +215,8 @@ export const Sidebar: React.FC = () => {
         </div>
       </div>
 
-      {/* Footer Collapse Button + Attribution */}
-      <div className="space-y-2 border-t pt-2" style={{ borderColor: 'var(--border)' }}>
+      {/* Footer Collapse Button + About Link */}
+      <div className="space-y-1.5 border-t pt-2" style={{ borderColor: 'var(--border)' }}>
         <button
           type="button"
           aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar to icon rail'}
@@ -233,12 +238,36 @@ export const Sidebar: React.FC = () => {
           )}
         </button>
 
-        {!sidebarCollapsed && (
-          <div className="px-1.5 text-[11px] leading-snug" style={{ color: 'var(--ink-3)' }}>
-            <div className="font-medium">Created by:</div>
-            <div>Emmanouil Archontakis &amp; Theologos Raptopoulos + AI</div>
-          </div>
-        )}
+        <button
+          type="button"
+          onClick={onOpenAbout}
+          aria-label="About CEL PO Finder"
+          title="About CEL PO Finder & credits"
+          className={`group flex w-full items-center rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition-colors hover:bg-black/[0.03] dark:hover:bg-white/[0.04] ${
+            sidebarCollapsed ? 'flex-col justify-center gap-0.5 px-1 py-1.5' : 'justify-between gap-2'
+          }`}
+          style={{ color: 'var(--ink-3)' }}
+        >
+          <span
+            className={`flex items-center ${
+              sidebarCollapsed ? 'flex-col gap-0.5' : 'gap-2'
+            }`}
+          >
+            <Info className="h-3.5 w-3.5 shrink-0" />
+            <span
+              className={
+                sidebarCollapsed
+                  ? 'text-[10.5px] leading-tight'
+                  : 'group-hover:underline'
+              }
+            >
+              About
+            </span>
+          </span>
+          {!sidebarCollapsed && (
+            <span className="font-mono-code text-[10.5px] opacity-75">v4.0</span>
+          )}
+        </button>
       </div>
     </aside>
   );

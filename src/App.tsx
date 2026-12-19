@@ -6,6 +6,7 @@ import { ScopeBar } from './components/ScopeBar';
 import { CommandPalette } from './components/CommandPalette';
 import { BulkActionPill } from './components/BulkActionPill';
 import { EmptyStartScreen } from './components/EmptyStartScreen';
+import { AboutModal } from './components/AboutModal';
 import { ViewErrorBoundary } from './components/ViewErrorBoundary';
 import { OrgWorkspaceView } from './views/OrgWorkspaceView';
 import { OpexGmoView } from './views/OpexGmoView';
@@ -58,6 +59,7 @@ export const App: React.FC = () => {
   const exporterRef = useRef<(() => void) | null>(null);
   const dragDepthRef = useRef(0);
   const [globalDragging, setGlobalDragging] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
 
   const registerExporter = useCallback((fn: (() => void) | null) => {
     exporterRef.current = fn;
@@ -203,7 +205,7 @@ export const App: React.FC = () => {
 
       {/* Floating Sidebar + Centered Workspace */}
       <div className="app-body flex min-h-0 flex-1 gap-2.5 p-2.5">
-        <Sidebar />
+        <Sidebar onOpenAbout={() => setAboutOpen(true)} />
 
         <main
           className={
@@ -274,7 +276,10 @@ export const App: React.FC = () => {
 
           <ViewErrorBoundary key={area} viewName={area}>
             {!hasData && area !== 'structure' ? (
-              <EmptyStartScreen onImportClick={handleImportClick} />
+              <EmptyStartScreen
+                onImportClick={handleImportClick}
+                onOpenAbout={() => setAboutOpen(true)}
+              />
             ) : area === 'structure' ? (
               <AccountStructureView />
             ) : area === 'gmo' ? (
@@ -315,7 +320,13 @@ export const App: React.FC = () => {
       <BulkActionPill />
 
       {/* Ctrl+K / ⌘K Quick Command Palette */}
-      <CommandPalette onExportCurrent={handleExportCurrent} />
+      <CommandPalette
+        onExportCurrent={handleExportCurrent}
+        onOpenAbout={() => setAboutOpen(true)}
+      />
+
+      {/* About & Credits Modal */}
+      <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
 
       {/* Toast Notification */}
       {toast && (
